@@ -80,4 +80,4 @@ languages, which would flatten the linguistic diversity these wikis exist to
 protect. Working in the local languages is the point, and it is the harder problem.
 
 ## Contact
-Iwan Fathony | iwanzf [at] alumni dot ui dot edu
+Iwan Fathony | me [at] haemiwan dot id
