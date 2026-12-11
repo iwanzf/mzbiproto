@@ -4,95 +4,148 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Basaibu Deliberation Explorer — MVP</title>
+<meta name="description" content="A working prototype for auditable, AI-assisted sensemaking over Basaibu's multilingual civic deliberation. Every surfaced theme links back to its source proposal.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236c8cff'/><text x='50' y='68' font-size='46' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'>B</text></svg>">
 <script src="https://js.puter.com/v2/"></script>
 <style>
   :root {
     --bg: #0f1117; --surface: #1a1d27; --surface2: #232734; --border: #2e3345;
     --text: #e4e6ed; --text-dim: #9298a8; --accent: #6c8cff;
     --accent-soft: rgba(108,140,255,0.12); --green: #4ade80; --amber: #fbbf24;
+    --red: #f87171; --red-soft: rgba(239,68,68,0.08);
     --radius: 10px; --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --mono: 'SF Mono', 'Fira Code', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; min-height: 100vh; }
-  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.2rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 10; }
-  .header h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; }
-  .header .badge { font-size: 0.65rem; background: var(--accent-soft); color: var(--accent); padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
-  .header .auth-area { margin-left: auto; display: flex; align-items: center; gap: 0.8rem; }
-  .header .auth-btn { background: var(--accent); color: #fff; border: none; padding: 0.45rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: var(--font); cursor: pointer; }
+
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
+  .header h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
+  .header .badge { font-size: 0.62rem; background: var(--accent-soft); color: var(--accent); padding: 0.18rem 0.55rem; border-radius: 20px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+  .header .auth-area { margin-left: auto; display: flex; align-items: center; gap: 0.7rem; }
+  .header .auth-btn { background: var(--accent); color: #fff; border: none; padding: 0.42rem 0.95rem; border-radius: 6px; font-size: 0.78rem; font-weight: 500; transition: opacity 0.15s; }
   .header .auth-btn:hover { opacity: 0.85; }
   .header .auth-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .header .user-info { font-size: 0.8rem; color: var(--text-dim); }
+  .header .user-info { font-size: 0.76rem; color: var(--text-dim); display: flex; align-items: center; gap: 0.4rem; }
   .header .user-info strong { color: var(--green); }
-  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
-  .intro { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--text-dim); line-height: 1.7; }
+  .auth-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
+  .auth-dot.on { background: var(--green); box-shadow: 0 0 0 3px rgba(74,222,128,.15); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.4rem 2rem 4rem; }
+
+  .intro { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.3rem; margin-bottom: 0.9rem; font-size: 0.82rem; color: var(--text-dim); line-height: 1.65; }
   .intro strong { color: var(--text); }
   .intro .highlight { color: var(--accent); font-weight: 500; }
-  .tabs { display: flex; gap: 0.3rem; margin-bottom: 1.5rem; background: var(--surface); padding: 0.3rem; border-radius: var(--radius); border: 1px solid var(--border); width: fit-content; flex-wrap: wrap; }
-  .tab-btn { background: transparent; border: none; color: var(--text-dim); padding: 0.55rem 1.2rem; border-radius: 7px; font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: var(--font); }
+
+  .limits { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin-bottom: 1.4rem; font-size: 0.76rem; color: var(--text-dim); line-height: 1.6; }
+  .limits b { color: var(--amber); font-weight: 600; display: block; margin-bottom: 0.35rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .limits ul { list-style: none; padding-left: 0; }
+  .limits li { padding-left: 0.9rem; position: relative; }
+  .limits li::before { content: '—'; position: absolute; left: 0; color: var(--text-dim); }
+
+  .tabs { display: flex; gap: 0.25rem; margin-bottom: 1.3rem; background: var(--surface); padding: 0.3rem; border-radius: var(--radius); border: 1px solid var(--border); width: fit-content; flex-wrap: wrap; }
+  .tab-btn { background: transparent; border: none; color: var(--text-dim); padding: 0.5rem 1.05rem; border-radius: 7px; font-size: 0.8rem; font-weight: 500; transition: all 0.15s; }
   .tab-btn.active { background: var(--surface2); color: var(--text); }
   .tab-btn:hover:not(.active) { color: var(--text); }
   .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-  .section-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.6rem; }
-  .section-title .count { font-size: 0.7rem; background: var(--surface2); color: var(--text-dim); padding: 0.15rem 0.5rem; border-radius: 10px; font-weight: 400; }
-  .controls { display: flex; gap: 0.6rem; margin-bottom: 1.2rem; flex-wrap: wrap; align-items: center; }
-  .btn { background: var(--accent); color: #fff; border: none; padding: 0.55rem 1.2rem; border-radius: 7px; font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: var(--font); display: inline-flex; align-items: center; gap: 0.4rem; }
-  .btn:hover { opacity: 0.85; }
+  .tab-panel.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .section-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+  .count { font-size: 0.68rem; background: var(--surface2); color: var(--text-dim); padding: 0.12rem 0.45rem; border-radius: 10px; font-weight: 400; }
+
+  .controls { display: flex; gap: 0.55rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 0.5rem 1.05rem; border-radius: 7px; font-size: 0.79rem; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .btn:hover { opacity: 0.87; }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
   .btn.secondary:hover { border-color: var(--accent); }
-  .loading { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-dim); font-size: 0.82rem; }
-  .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  .btn.small { font-size: 0.73rem; padding: 0.35rem 0.8rem; }
+
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .loading { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-dim); font-size: 0.78rem; }
+
+  .notice { background: var(--accent-soft); border: 1px solid rgba(108,140,255,.25); color: var(--text); font-size: 0.78rem; padding: 0.6rem 0.9rem; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+  .notice .btn.small { background: var(--accent); }
+  .demo-banner { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.22); color: #d9c07a; font-size: 0.74rem; padding: 0.5rem 0.85rem; border-radius: 8px; margin-bottom: 1rem; }
+
   .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
-  .theme-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; transition: border-color 0.2s; }
+  .theme-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; transition: border-color 0.15s; }
   .theme-card:hover { border-color: var(--accent); }
-  .theme-card .theme-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-  .theme-card .theme-name .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .theme-card .theme-meta { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .lang-tag { background: var(--surface2); padding: 0.12rem 0.45rem; border-radius: 4px; font-size: 0.68rem; font-family: var(--mono); color: var(--text-dim); }
-  .theme-card .source-list { list-style: none; }
-  .theme-card .source-list li { font-size: 0.78rem; padding: 0.35rem 0; border-top: 1px solid var(--border); color: var(--text-dim); display: flex; gap: 0.5rem; align-items: flex-start; }
-  .theme-card .source-list li:first-child { border-top: none; }
-  .theme-card .source-list .src-id { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); flex-shrink: 0; padding-top: 1px; }
-  .theme-card .source-list .src-text { line-height: 1.4; }
-  .query-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.5rem; margin-bottom: 1.2rem; }
-  .query-input-row { display: flex; gap: 0.6rem; }
-  .query-input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.7rem 1rem; border-radius: 7px; font-size: 0.88rem; font-family: var(--font); outline: none; transition: border-color 0.2s; }
-  .query-input:focus { border-color: var(--accent); }
-  .query-input::placeholder { color: var(--text-dim); }
-  .answer-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.5rem; margin-top: 1rem; }
-  .answer-box .answer-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; margin-bottom: 0.6rem; }
-  .answer-box .answer-text { font-size: 0.88rem; line-height: 1.75; white-space: pre-wrap; }
-  .answer-box .sources-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
-  .answer-box .source-item { font-size: 0.78rem; padding: 0.5rem 0.6rem; margin-bottom: 0.35rem; background: var(--surface2); border-radius: 6px; display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; transition: background 0.15s; }
-  .answer-box .source-item:hover { background: var(--border); }
-  .answer-box .source-item .src-badge { font-family: var(--mono); font-size: 0.65rem; background: var(--accent-soft); color: var(--accent); padding: 0.1rem 0.4rem; border-radius: 3px; flex-shrink: 0; margin-top: 1px; }
-  .answer-box .source-item .src-detail { color: var(--text-dim); line-height: 1.4; }
-  .answer-box .source-item .src-link { color: var(--accent); font-size: 0.72rem; text-decoration: none; margin-left: 0.3rem; }
-  .answer-box .source-item .src-link:hover { text-decoration: underline; }
-  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-dim); font-size: 0.85rem; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
-  .empty-state .emoji { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
-  .error-box { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #f87171; padding: 0.8rem 1.2rem; border-radius: var(--radius); font-size: 0.82rem; margin-bottom: 1rem; }
-  .footer-note { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--text-dim); text-align: center; line-height: 1.6; }
-  .footer-note a { color: var(--accent); text-decoration: none; }
-  .footer-note a:hover { text-decoration: underline; }
+  .theme-card.flagged { border-color: rgba(251,191,36,.5); }
+  .theme-name { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.5rem; }
+  .theme-name .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .theme-meta { font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+  .lang-tag { background: var(--surface2); padding: 0.1rem 0.42rem; border-radius: 4px; font-size: 0.65rem; font-family: var(--mono); color: var(--text-dim); }
+  .lang-tag.region { background: rgba(108,140,255,.1); color: var(--accent); }
+  .source-list { list-style: none; }
+  .source-list li { font-size: 0.76rem; padding: 0.35rem 0; border-top: 1px solid var(--border); color: var(--text-dim); display: flex; gap: 0.5rem; align-items: flex-start; }
+  .source-list li:first-child { border-top: none; }
+  .src-id { font-family: var(--mono); font-size: 0.65rem; color: var(--accent); flex-shrink: 0; padding-top: 1px; }
+  .src-text { line-height: 1.4; }
+  .theme-foot { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .flag-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-size: 0.7rem; padding: 0.3rem 0.7rem; border-radius: 6px; transition: all 0.15s; }
+  .flag-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .flag-btn.on { border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,.07); }
+  .flag-count { font-size: 0.7rem; color: var(--amber); }
+
   .cross-region-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
-  .cross-region-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; }
-  .cross-region-card .cr-theme { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
-  .cross-region-card .cr-desc { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 0.8rem; line-height: 1.5; }
+  .cross-region-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; }
+  .cr-theme { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .cr-desc { font-size: 0.76rem; color: var(--text-dim); margin-bottom: 0.75rem; line-height: 1.5; }
   .region-columns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
-  .region-col { font-size: 0.72rem; }
-  .region-col .region-name { font-weight: 600; color: var(--accent); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  .region-col .region-entry { color: var(--text-dim); padding: 0.25rem 0; border-top: 1px solid var(--border); line-height: 1.4; }
-  .region-col .region-entry:first-of-type { border-top: none; }
-  .region-col .region-entry a { color: var(--text-dim); text-decoration: none; }
-  .region-col .region-entry a:hover { color: var(--accent); }
-  @media (max-width: 700px) {
-    .header { padding: 0.9rem 1rem; flex-wrap: wrap; }
-    .header h1 { font-size: 0.95rem; }
-    .header .auth-area { margin-left: 0; }
+  .region-col { font-size: 0.7rem; }
+  .region-name { font-weight: 600; color: var(--accent); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.64rem; }
+  .region-entry { color: var(--text-dim); padding: 0.28rem 0; border-top: 1px solid var(--border); line-height: 1.4; }
+  .region-entry:first-of-type { border-top: none; }
+
+  .query-area, .find-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-bottom: 1.1rem; }
+  .query-input-row { display: flex; gap: 0.55rem; }
+  .query-input, .find-input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.65rem 0.95rem; border-radius: 7px; font-size: 0.85rem; font-family: var(--font); outline: none; transition: border-color 0.15s; }
+  .query-input:focus, .find-input:focus { border-color: var(--accent); }
+  .query-input::placeholder, .find-input::placeholder { color: var(--text-dim); }
+  .find-input { width: 100%; resize: vertical; min-height: 68px; line-height: 1.5; }
+  .shortcuts { margin-top: 0.65rem; display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+  .answer-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-top: 0.9rem; }
+  .answer-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; margin-bottom: 0.55rem; display: flex; align-items: center; gap: 0.5rem; }
+  .answer-label .tag { background: var(--accent-soft); color: var(--accent); padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.6rem; font-family: var(--mono); letter-spacing: 0; }
+  .answer-text { font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; }
+  .sources-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; margin-top: 0.9rem; margin-bottom: 0.45rem; padding-top: 0.7rem; border-top: 1px solid var(--border); }
+  .source-item { font-size: 0.76rem; padding: 0.5rem 0.6rem; margin-bottom: 0.35rem; background: var(--surface2); border-radius: 6px; display: flex; gap: 0.55rem; align-items: flex-start; cursor: pointer; transition: background 0.15s; }
+  .source-item:hover { background: var(--border); }
+  .src-badge { font-family: var(--mono); font-size: 0.62rem; background: var(--accent-soft); color: var(--accent); padding: 0.1rem 0.4rem; border-radius: 3px; flex-shrink: 0; margin-top: 1px; }
+  .src-detail { color: var(--text-dim); line-height: 1.45; }
+
+  .find-result { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; margin-bottom: 0.65rem; transition: border-color 0.15s; }
+  .find-result:hover { border-color: var(--accent); }
+  .find-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
+  .find-head .region-badge { font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.15rem 0.5rem; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+  .find-head .find-id { font-family: var(--mono); font-size: 0.62rem; color: var(--text-dim); }
+  .find-snippet { font-size: 0.79rem; color: var(--text-dim); line-height: 1.5; }
+  .find-match { font-size: 0.68rem; color: var(--green); margin-top: 0.4rem; font-family: var(--mono); }
+
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--text-dim); font-size: 0.82rem; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+  .empty-state .emoji { font-size: 1.6rem; margin-bottom: 0.5rem; display: block; }
+  .error-box { background: var(--red-soft); border: 1px solid rgba(239,68,68,0.3); color: var(--red); padding: 0.7rem 1rem; border-radius: var(--radius); font-size: 0.8rem; margin-bottom: 0.8rem; }
+
+  .flags-panel { margin-top: 1.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.2rem; }
+  .flags-panel h4 { font-size: 0.68rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.05em; }
+  .flag-item { font-size: 0.75rem; color: var(--text-dim); padding: 0.35rem 0; border-top: 1px solid var(--border); display: flex; gap: 0.55rem; align-items: flex-start; }
+  .flag-item:first-of-type { border-top: none; }
+  .flag-item .flag-theme { color: var(--text); }
+  .flag-item .flag-date { font-family: var(--mono); font-size: 0.64rem; color: var(--text-dim); flex-shrink: 0; }
+
+  .footer-note { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.7rem; color: var(--text-dim); text-align: center; line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    .header { padding: 0.8rem 1rem; gap: 0.6rem; }
+    .header h1 { font-size: 0.92rem; }
+    .header .auth-area { margin-left: 0; width: 100%; }
     .container { padding: 1rem 1rem 3rem; }
     .query-input-row { flex-direction: column; }
     .theme-grid, .cross-region-grid { grid-template-columns: 1fr; }
@@ -106,7 +159,7 @@
   <h1>Basaibu Deliberation Explorer</h1>
   <span class="badge">MVP</span>
   <div class="auth-area">
-    <span class="user-info" id="userInfo"></span>
+    <span class="user-info"><span class="auth-dot" id="authDot"></span><span id="userInfo">Not signed in</span></span>
     <button class="auth-btn" id="signInBtn" onclick="handleSignIn()">Sign in with Puter</button>
   </div>
 </div>
@@ -114,512 +167,767 @@
 <div class="container">
 
   <div class="intro">
-    <strong>What this prototype shows:</strong> A working demonstration of the core loop for the Basaibu
-    Embedded Fellowship project — <span class="highlight">surface themes</span> within and
-    <span class="highlight">across regions</span> (Bali, Kalimantan, Makassar),
-    <span class="highlight">ask questions</span> grounded in English translations, and
-    <span class="highlight">trace every answer back to source</span>. AI synthesis is powered by
-    <a href="https://developer.puter.com" target="_blank" style="color:var(--accent);">Puter.js</a>
-    (free, no API keys). This is not a full MediaWiki integration — it is a proof of the
-    retrieval-and-traceability architecture.
+    <strong>What this prototype shows:</strong> a working demonstration of auditable AI sensemaking over Basaibu's multilingual civic deliberation.
+    <span class="highlight">Surface themes</span> within and across Bali, Kalimantan, and South Sulawesi;
+    <span class="highlight">find proposals like yours</span> as a youth contributor;
+    <span class="highlight">ask questions</span> grounded in the English versions of proposals and comments;
+    and <span class="highlight">trace every claim back to its source</span>. Live AI runs on
+    <a href="https://developer.puter.com" target="_blank">Puter.js</a>.
+  </div>
+
+  <div class="limits">
+    <b>What this demo does and does not do</b>
+    <ul>
+      <li>It analyses the <strong>English versions</strong> that already exist on the Basaibu wikis, not the Balinese, Banjar, or Makassar originals. Retrieval across local languages will be developed during the fellowship.</li>
+      <li>It does not fetch, open, or verify the source URLs. Each record links to its original for manual verification.</li>
+      <li>It does not execute code, verify identity, or involve human review. AI surfaces patterns; a human still decides.</li>
+      <li>Precomputed results are shown until you sign in. Live analysis is capped at what a single model call can do.</li>
+    </ul>
   </div>
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="themes" onclick="switchTab('themes')">Surface Themes</button>
-    <button class="tab-btn" data-tab="cross-region" onclick="switchTab('cross-region')">Cross-Regional Themes</button>
+    <button class="tab-btn" data-tab="cross-region" onclick="switchTab('cross-region')">Cross-Regional</button>
+    <button class="tab-btn" data-tab="find" onclick="switchTab('find')">Find Allies</button>
     <button class="tab-btn" data-tab="query" onclick="switchTab('query')">Ask the Deliberation</button>
   </div>
 
-  <!-- TAB 1: THEMES -->
+  <!-- ============ TAB 1: THEMES ============ -->
   <div class="tab-panel active" id="panel-themes">
-    <div class="section-title">Theme clusters within the sample <span class="count" id="themeCount">0 clusters</span></div>
+    <div class="section-title">Theme clusters <span class="count" id="themeCount">0 clusters</span></div>
+    <div id="themeNotice"></div>
+    <div id="themeBanner"></div>
     <div class="controls">
       <button class="btn" id="analyzeBtn" onclick="analyzeThemes()">
-        <span id="analyzeBtnText">Analyze themes with AI</span>
+        <span id="analyzeBtnText">Run live analysis</span>
         <span class="spinner" id="analyzeSpinner" style="display:none;"></span>
       </button>
-      <span class="loading" id="analyzeStatus" style="display:none;">Clustering English texts…</span>
+      <span class="loading" id="analyzeStatus" style="display:none;">Clustering entries…</span>
     </div>
-    <div id="themeResults">
-      <div class="empty-state"><span class="emoji">🗂️</span>Click <strong>Analyze themes with AI</strong> to cluster the English versions of proposals and deliberation entries into thematic groups. Each cluster links back to source IDs.</div>
+    <div id="themeResults"></div>
+    <div class="flags-panel" id="flagsPanel" style="display:none;">
+      <h4>Community flags on surfaced themes</h4>
+      <div id="flagsList"></div>
     </div>
   </div>
 
-  <!-- TAB 2: CROSS-REGIONAL THEMES -->
+  <!-- ============ TAB 2: CROSS-REGIONAL ============ -->
   <div class="tab-panel" id="panel-cross-region">
-    <div class="section-title">Themes that appear across Bali, Kalimantan, and Makassar <span class="count" id="crCount">0 themes</span></div>
+    <div class="section-title">Themes across Bali, Kalimantan, and Sulsel <span class="count" id="crCount">0 themes</span></div>
     <div class="controls">
       <button class="btn" id="crBtn" onclick="renderCrossRegionThemes()">
         <span id="crBtnText">Show cross-regional connections</span>
       </button>
-      <span class="loading" id="crStatus" style="display:none;">Linking themes across wikis…</span>
     </div>
     <div id="crResults">
-      <div class="empty-state"><span class="emoji">🌏</span>Click <strong>Show cross-regional connections</strong> to see how the same issues — waste, mental health, education, digital harms, and cultural preservation — surface in Bali, Kalimantan, and Makassar, with source entries from each wiki.</div>
+      <div class="empty-state"><span class="emoji">🌏</span>Show how the same issues — waste, mental health, education, digital harms, and cultural preservation — surface in Bali, Kalimantan, and Makassar, with source entries from each wiki.</div>
     </div>
   </div>
 
-  <!-- TAB 3: QUERY -->
+  <!-- ============ TAB 3: FIND ALLIES ============ -->
+  <div class="tab-panel" id="panel-find">
+    <div class="section-title">Find proposals like yours <span class="count" id="findCount" style="display:none;">0 matches</span></div>
+    <div class="find-area">
+      <label style="display:block;font-size:0.76rem;font-weight:600;color:var(--text-dim);margin-bottom:0.4rem;">Describe your concern in your own words</label>
+      <textarea class="find-input" id="findInput" placeholder="e.g. I am worried about students dropping out because their families cannot afford transport to school."></textarea>
+      <div class="controls" style="margin-top:0.7rem;margin-bottom:0;">
+        <button class="btn" id="findBtn" onclick="runFind()">Find related proposals →</button>
+        <button class="btn secondary" onclick="clearFind()">Clear</button>
+        <span id="findCaption" style="font-size:0.72rem;color:var(--text-dim);margin-left:auto;">Local keyword matching — sign in for AI matching.</span>
+      </div>
+    </div>
+    <div id="findResults">
+      <div class="empty-state"><span class="emoji">🤝</span>This view is for youth contributors, not juries. Describe what you care about, and see which proposals in other regions raise the same concern — before anyone scores them. The point is to find allies, not to be ranked.</div>
+    </div>
+  </div>
+
+  <!-- ============ TAB 4: QUERY ============ -->
   <div class="tab-panel" id="panel-query">
     <div class="query-area">
       <div class="query-input-row">
-        <input type="text" class="query-input" id="queryInput"
-               placeholder="e.g. What concerns do youth in Bali and South Sulawesi share about smoking?"
-               onkeydown="if(event.key==='Enter') runQuery()">
+        <input type="text" class="query-input" id="queryInput" placeholder="e.g. What do youth across regions say about waste?" onkeydown="if(event.key==='Enter') runQuery()">
         <button class="btn" id="queryBtn" onclick="runQuery()">
           <span id="queryBtnText">Ask</span>
           <span class="spinner" id="querySpinner" style="display:none;"></span>
         </button>
       </div>
-      <div id="queryShortcuts" style="margin-top:0.7rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
-        <!-- Shortcuts will be populated dynamically after theme analysis -->
-        <span style="font-size:0.75rem;color:var(--text-dim);padding:0.35rem 0;">Analyze themes first to get suggested questions.</span>
-      </div>
+      <div class="shortcuts" id="queryShortcuts"></div>
     </div>
     <div id="queryError"></div>
-    <div id="queryResults">
-      <div class="empty-state"><span class="emoji">💬</span>Ask a question above. The AI will synthesize an answer using the English versions of the deliberation texts, and every answer will cite the source IDs it drew from — so you can trace the synthesis back to the original proposals.</div>
-    </div>
+    <div id="queryResults"></div>
   </div>
 
   <div class="footer-note">
     <strong>Basaibu Deliberation Explorer</strong> — prototype for the Mozilla Foundation Fellowship (Embedded Track, BASAibu).<br>
-    AI synthesis: Puter.js · Content: Basaibu Bali, Sulsel, and Kalimantan wikis (English versions) plus supplementary regional data.<br>
-    This is a demonstration, not a production tool. MediaWiki-native integration and local-language fine-tuning are not implemented yet in this prototype.
+    AI: Puter.js · Data: Basaibu Bali, Sulsel, and Kalimantan wikis (English versions) · Precomputed results shown until sign-in.<br>
+    This is a demonstration of the architecture, not the final production tool. Regional-language retrieval, evidence fetching, and human review will be developed during the fellowship.
   </div>
 
 </div>
 
 <script>
-// ============================================================
-// REGIONAL DATA — each entry now includes source_url
-// ============================================================
+/* =====================================================================
+   DATASET — English-version entries, all with source_url
+   ===================================================================== */
 const DELIBERATION_DATA = [
-  {
-    id: "bali_ngirangin_02",
-    wiki: "basaibubali.org",
-    language: "english",
-    theme_hint: "Public Health / Anti-Smoking",
-    parent_wikithon: "Wikithon:Ngirangin_Lanjaran",
-    source_url: "https://basaibubali.org/WikithonResponse:%22Smoke-Free_Bali,_Healthy_and_Progressive_Youth%22",
-    text: "As a young person, I recommend that the government not only strengthen smoking regulations but also adopt more creative approaches that are closer to young people. For example, it can organize anti-smoking campaigns through social media using engaging content, involving local influencers, creative communities, and student ambassadors. In addition, the government should provide opportunities for young people to develop their talents through sports, arts, and environmental activities, so they have positive outlets and are less likely to be influenced to smoke."
-  },
-  {
-    id: "bali_ngirangin_03",
-    wiki: "basaibubali.org",
-    language: "english",
-    theme_hint: "Public Health / Anti-Smoking",
-    parent_wikithon: "Wikithon:Ngirangin_Lanjaran",
-    source_url: "https://basaibubali.org/WikithonResponse:Mengurangi_anak_muda_yang_merokok_di_bali",
-    text: "One idea is the 'Smoke-Free Banjar' program, where neighborhoods that successfully maintain a smoke-free environment receive support for youth activities, sports, or cultural arts. The government could also introduce a cigarette-butt exchange program that rewards people with tree seedlings or gift vouchers."
-  },
-  {
-    id: "bali_aguron_01",
-    wiki: "basaibubali.org",
-    language: "english",
-    theme_hint: "AI & Cultural Preservation",
-    parent_wikithon: "Wikithon:Aguron-guron",
-    source_url: "https://basaibubali.org/WikithonResponse:Ai_Menjadi_Jembatan_Antara_Tradisi_dan_Teknologi",
-    text: "For those who can create AI, please create AI that can translate the contents of ancient palm leaves into Latin. This will allow people who cannot read the script to understand what is in the palm leaves."
-  },
-  {
-    id: "bali_waste_01",
-    wiki: "basaibubali.org",
-    language: "english",
-    theme_hint: "Environment / Religious Waste",
-    parent_wikithon: "Wikithon:Sampah_Upacara",
-    source_url: "https://basaibubali.org/WikithonResponse:Managing_Waste_After_Religious_Events",
-    text: "Every religious celebration at temples or places of worship often generates a significant amount of waste, particularly during major Hindu holidays. The Public Participation Wikithon program invites Balinese youth to express their ideas through opinion pieces and creative videos on solutions for managing religious waste, while also fostering innovation and collective awareness in managing waste responsibly."
-  },
-  {
-    id: "sulsel_suarata_01",
-    wiki: "basaibusulsel.org",
-    language: "english",
-    theme_hint: "Education / Safe Spaces",
-    parent_wikithon: "Wikithon:Wikithon_Partisipasi_Publik_2026_:_Suarata_Masa_depanta",
-    source_url: "https://basaibusulsel.org/WikithonResponse:A_safe_space_for_those_who_don%27t_have_a_place_to_voice_their_problems.",
-    text: "I have a close acquaintance who once told me about a case of violence she experienced. She had a boyfriend while she was in college, but he consistently abused her, hitting, kicking, spitting, and even strangling her. She struggled to get out of her toxic relationship. Through this issue, I want to create a place that cares about violence, where people have a safe space to voice their concerns, but with the condition that the data is secure so they are not afraid to speak out."
-  },
-  {
-    id: "sulsel_suarata_02",
-    wiki: "basaibusulsel.org",
-    language: "english",
-    theme_hint: "Education / School Dropout",
-    parent_wikithon: "Wikithon:Wikithon_Partisipasi_Publik_2026_:_Suarata_Masa_depanta",
-    source_url: "https://basaibusulsel.org/WikithonResponse:One_Opportunity_for_Out-of-School_Children",
-    text: "When I was in junior high school, I had a classmate named Arjuna. He was cheerful, humorous, smart. But right when we were about to enter the final exams, Arjuna suddenly dropped out of school. From that experience, I learned that dropping out of school is not always about laziness or inability. It can be caused by many factors: economic hardship, family conditions, or an unsupportive environment."
-  },
-  {
-    id: "sulsel_suarata_03",
-    wiki: "basaibusulsel.org",
-    language: "english",
-    theme_hint: "Digital Transformation / Accessibility",
-    parent_wikithon: "Wikithon:Wikithon_Partisipasi_Publik_2026_:_Suarata_Masa_depanta",
-    source_url: "https://basaibusulsel.org/WikithonResponse:Digital_Literacy_Internship",
-    text: "We often pride ourselves on being a 'digital native' generation. However, look around: how often do the elderly, people with disabilities, or communities in remote areas struggle to access public services simply because the interfaces are too complex or require high-end device specifications? The main problem with the digitalization of our public services today is 'sectoral ego.' Every agency wants its own app, which ends up flooding citizens' phones with dozens of confusing, bloated, and non-integrated applications."
-  },
-  {
-    id: "sulsel_pendidikan_01",
-    wiki: "basaibusulsel.org",
-    language: "english",
-    theme_hint: "Education / School Violence",
-    parent_wikithon: "Wikithon:PENDIDIKAN",
-    source_url: "https://basaibusulsel.org/WikithonResponse:Creating_Safe_Schools_Without_Violence",
-    text: "I don't know why violence in schools occurs even though regulations against violence have been in place for a long time. Perhaps the violence occurs due to a lack of consequences for those who commit violence. Lack of supervision from teachers, or many people witness it but don't want to report it for fear of becoming the next victim. Foster a culture of 'care for your friends' so that victims have friends to report it to and feel safer."
-  },
-  {
-    id: "sulsel_mental_01",
-    wiki: "basaibusulsel.org",
-    language: "english",
-    theme_hint: "Mental Health / Stigma",
-    parent_wikithon: "Wikithon:Kesehatan",
-    source_url: "https://basaibusulsel.org/WikithonResponse:Stop_the_Stigma_About_Mental_Health",
-    text: "Around us, there are still many who consider people with mental disorders to 'lack worship' or 'lack gratitude.' As a result, many people with mental health problems are reluctant to seek help. We can start changing this stigma from small things. First, don't immediately judge people who have mental problems. Second, educate yourself and those around you about the importance of mental health. Just supporting a friend who is struggling can also have a big impact."
-  },
-  {
-    id: "kalimantan_neet_01",
-    wiki: "basaibukalimantan.org",
-    language: "english",
-    theme_hint: "Youth Employment / NEET",
-    parent_wikithon: "Wikithon:NEET",
-    source_url: "https://basaibukalimantan.org/WikithonResponse:NEET_Alert",
-    text: "There are many social problems facing young people today. One that is often discussed is young people in the NEET zone (Not in Education, Employment, or Training), meaning those who are not currently in education, working, or training. You could say they are 'unemployed' at an age that should be productive. The average NEET youth in South Kalimantan reaches 21.17 percent."
-  },
-  {
-    id: "kalimantan_taman_01",
-    wiki: "basaibukalimantan.org",
-    language: "english",
-    theme_hint: "Urban Identity / Participatory Naming",
-    parent_wikithon: "Wikithon:Penamaan_Taman",
-    source_url: "https://basaibukalimantan.org/PolicyPaper:Banjarbaru_City_Park_Naming_Initiative",
-    text: "The Wikithon competition successfully garnered 406 name proposals from young people, and four winning names were then discussed in two Policy Dialogues involving Disperkim, academics, cultural activists, and various related parties. The four new park names agreed upon for realization in the 2026 budget year are: Palidangan Bapala, Karindangan, Basimban, and Bauntung."
-  },
-  {
-    id: "kalimantan_waste_01",
-    wiki: "basaibukalimantan.org",
-    language: "english",
-    theme_hint: "Environment / Plastic Waste",
-    parent_wikithon: "Wikithon:Sampah_Plastik",
-    source_url: "https://basaibukalimantan.org/WikithonResponse:Plastic_waste",
-    text: "Plastic waste is a serious environmental problem and has a negative impact on environmental cleanliness. Therefore, serious and sustainable efforts are needed to reduce, recycle and dispose of plastic waste properly so that the environment can remain clean. Replacing shopping bags from plastic to cloth really helps reduce plastic waste. Using cloth shopping bags that can be used repeatedly reduces the use of single-use plastic bags."
-  },
-  {
-    id: "kalimantan_brainrot_01",
-    wiki: "basaibukalimantan.org",
-    language: "english",
-    theme_hint: "Digital Harms / Brain Rot",
-    parent_wikithon: "Wikithon:Brain_Rot",
-    source_url: "https://basaibukalimantan.org/WikithonResponse:How_can_we_reduce_the_negative_effects_of_digital_media_that_cause_brain_rot_in_the_young_generation",
-    text: "The phenomenon of 'brain rot'—the decline in focus and critical thinking resulting from excessive digital content consumption—was addressed concretely through the Public Participation Brain Rot Wikithon initiated by BASA Kalimantan Wiki. This event encouraged the younger generation to shift away from digital overload and towards tangible actions through strengthening literacy and social interaction. The younger generation is greatly influenced by technological advances and social media. It provides many benefits, but if it becomes a habit of using social media, it can cause something bad for our brain health, including disorders of decreased brain intelligence."
-  }
+  { id: "bali_ngirangin_02", wiki: "basaibubali.org", language: "english", theme_hint: "Public Health / Anti-Smoking", parent_wikithon: "Wikithon:Ngirangin_Lanjaran", source_url: "https://basaibubali.org/WikithonResponse:%22Smoke-Free_Bali,_Healthy_and_Progressive_Youth%22", text: "As a young person, I recommend that the government not only strengthen smoking regulations but also adopt more creative approaches that are closer to young people. For example, it can organize anti-smoking campaigns through social media using engaging content, involving local influencers, creative communities, and student ambassadors. In addition, the government should provide opportunities for young people to develop their talents through sports, arts, and environmental activities, so they have positive outlets and are less likely to be influenced to smoke." },
+  { id: "bali_ngirangin_03", wiki: "basaibubali.org", language: "english", theme_hint: "Public Health / Anti-Smoking", parent_wikithon: "Wikithon:Ngirangin_Lanjaran", source_url: "https://basaibubali.org/WikithonResponse:Mengurangi_anak_muda_yang_merokok_di_bali", text: "One idea is the 'Smoke-Free Banjar' program, where neighborhoods that successfully maintain a smoke-free environment receive support for youth activities, sports, or cultural arts. The government could also introduce a cigarette-butt exchange program that rewards people with tree seedlings or gift vouchers." },
+  { id: "bali_aguron_01", wiki: "basaibubali.org", language: "english", theme_hint: "AI & Cultural Preservation", parent_wikithon: "Wikithon:Aguron-guron", source_url: "https://basaibubali.org/WikithonResponse:Ai_Menjadi_Jembatan_Antara_Tradisi_dan_Teknologi", text: "For those who can create AI, please create AI that can translate the contents of ancient palm leaves into Latin. This will allow people who cannot read the script to understand what is in the palm leaves." },
+  { id: "bali_waste_01", wiki: "basaibubali.org", language: "english", theme_hint: "Environment / Religious Waste", parent_wikithon: "Wikithon:Sampah_Upacara", source_url: "https://basaibubali.org/WikithonResponse:Managing_Waste_After_Religious_Events", text: "Every religious celebration at temples or places of worship often generates a significant amount of waste, particularly during major Hindu holidays. The Public Participation Wikithon program invites Balinese youth to express their ideas through opinion pieces and creative videos on solutions for managing religious waste, while also fostering innovation and collective awareness in managing waste responsibly." },
+  { id: "sulsel_suarata_01", wiki: "basaibusulsel.org", language: "english", theme_hint: "Education / Safe Spaces", parent_wikithon: "Wikithon:Wikithon_Partisipasi_Publik_2026_:_Suarata_Masa_depanta", source_url: "https://basaibusulsel.org/WikithonResponse:A_safe_space_for_those_who_don%27t_have_a_place_to_voice_their_problems.", text: "I have a close acquaintance who once told me about a case of violence she experienced. She had a boyfriend while she was in college, but he consistently abused her, hitting, kicking, spitting, and even strangling her. She struggled to get out of her toxic relationship. Through this issue, I want to create a place that cares about violence, where people have a safe space to voice their concerns, but with the condition that the data is secure so they are not afraid to speak out." },
+  { id: "sulsel_suarata_02", wiki: "basaibusulsel.org", language: "english", theme_hint: "Education / School Dropout", parent_wikithon: "Wikithon:Wikithon_Partisipasi_Publik_2026_:_Suarata_Masa_depanta", source_url: "https://basaibusulsel.org/WikithonResponse:One_Opportunity_for_Out-of-School_Children", text: "When I was in junior high school, I had a classmate named Arjuna. He was cheerful, humorous, smart. But right when we were about to enter the final exams, Arjuna suddenly dropped out of school. From that experience, I learned that dropping out of school is not always about laziness or inability. It can be caused by many factors: economic hardship, family conditions, or an unsupportive environment." },
+  { id: "sulsel_suarata_03", wiki: "basaibusulsel.org", language: "english", theme_hint: "Digital Transformation / Accessibility", parent_wikithon: "Wikithon:Wikithon_Partisipasi_Publik_2026_:_Suarata_Masa_depanta", source_url: "https://basaibusulsel.org/WikithonResponse:Digital_Literacy_Internship", text: "We often pride ourselves on being a 'digital native' generation. However, look around: how often do the elderly, people with disabilities, or communities in remote areas struggle to access public services simply because the interfaces are too complex or require high-end device specifications? The main problem with the digitalization of our public services today is 'sectoral ego.' Every agency wants its own app, which ends up flooding citizens' phones with dozens of confusing, bloated, and non-integrated applications." },
+  { id: "sulsel_pendidikan_01", wiki: "basaibusulsel.org", language: "english", theme_hint: "Education / School Violence", parent_wikithon: "Wikithon:PENDIDIKAN", source_url: "https://basaibusulsel.org/WikithonResponse:Creating_Safe_Schools_Without_Violence", text: "I don't know why violence in schools occurs even though regulations against violence have been in place for a long time. Perhaps the violence occurs due to a lack of consequences for those who commit violence. Lack of supervision from teachers, or many people witness it but don't want to report it for fear of becoming the next victim. Foster a culture of 'care for your friends' so that victims have friends to report it to and feel safer." },
+  { id: "sulsel_mental_01", wiki: "basaibusulsel.org", language: "english", theme_hint: "Mental Health / Stigma", parent_wikithon: "Wikithon:Kesehatan", source_url: "https://basaibusulsel.org/WikithonResponse:Stop_the_Stigma_About_Mental_Health", text: "Around us, there are still many who consider people with mental disorders to 'lack worship' or 'lack gratitude.' As a result, many people with mental health problems are reluctant to seek help. We can start changing this stigma from small things. First, don't immediately judge people who have mental problems. Second, educate yourself and those around you about the importance of mental health. Just supporting a friend who is struggling can also have a big impact." },
+  { id: "kalimantan_neet_01", wiki: "basaibukalimantan.org", language: "english", theme_hint: "Youth Employment / NEET", parent_wikithon: "Wikithon:NEET", source_url: "https://basaibukalimantan.org/WikithonResponse:NEET_Alert", text: "There are many social problems facing young people today. One that is often discussed is young people in the NEET zone (Not in Education, Employment, or Training), meaning those who are not currently in education, working, or training. You could say they are 'unemployed' at an age that should be productive. The average NEET youth in South Kalimantan reaches 21.17 percent." },
+  { id: "kalimantan_taman_01", wiki: "basaibukalimantan.org", language: "english", theme_hint: "Urban Identity / Participatory Naming", parent_wikithon: "Wikithon:Penamaan_Taman", source_url: "https://basaibukalimantan.org/PolicyPaper:Banjarbaru_City_Park_Naming_Initiative", text: "The Wikithon competition successfully garnered 406 name proposals from young people, and four winning names were then discussed in two Policy Dialogues involving Disperkim, academics, cultural activists, and various related parties. The four new park names agreed upon for realization in the 2026 budget year are: Palidangan Bapala, Karindangan, Basimban, and Bauntung." },
+  { id: "kalimantan_waste_01", wiki: "basaibukalimantan.org", language: "english", theme_hint: "Environment / Plastic Waste", parent_wikithon: "Wikithon:Sampah_Plastik", source_url: "https://basaibukalimantan.org/WikithonResponse:Plastic_waste", text: "Plastic waste is a serious environmental problem and has a negative impact on environmental cleanliness. Therefore, serious and sustainable efforts are needed to reduce, recycle and dispose of plastic waste properly so that the environment can remain clean. Replacing shopping bags from plastic to cloth really helps reduce plastic waste. Using cloth shopping bags that can be used repeatedly reduces the use of single-use plastic bags." },
+  { id: "kalimantan_brainrot_01", wiki: "basaibukalimantan.org", language: "english", theme_hint: "Digital Harms / Brain Rot", parent_wikithon: "Wikithon:Brain_Rot", source_url: "https://basaibukalimantan.org/WikithonResponse:How_can_we_reduce_the_negative_effects_of_digital_media_that_cause_brain_rot_in_the_young_generation", text: "The phenomenon of 'brain rot'—the decline in focus and critical thinking resulting from excessive digital content consumption—was addressed concretely through the Public Participation Brain Rot Wikithon initiated by BASA Kalimantan Wiki. This event encouraged the younger generation to shift away from digital overload and towards tangible actions through strengthening literacy and social interaction. The younger generation is greatly influenced by technological advances and social media. It provides many benefits, but if it becomes a habit of using social media, it can cause something bad for our brain health, including disorders of decreased brain intelligence." }
 ];
 
-// ============================================================
-// CROSS-REGIONAL THEMES DATASET (unchanged)
-// ============================================================
+/* =====================================================================
+   CROSS-REGIONAL THEMES
+   ===================================================================== */
 const CROSS_REGIONAL_THEMES = [
-  {
-    theme: "Mental health and digital wellbeing",
-    description: "Youth in all three regions raise mental health—sometimes linked to digital overload ('brain rot'), sometimes to stigma and lack of support. The issue appears as a standalone health concern and as a consequence of school violence, family pressure, and social media.",
+  { theme: "Mental health and digital wellbeing", description: "Youth across all three regions raise mental health—sometimes linked to digital overload, sometimes to stigma and lack of support. It appears as a standalone concern and as a consequence of school violence and family pressure.",
     regions: {
-      bali: [
-        { id: "bali_ngirangin_02", label: "Youth propose positive outlets (sports, arts) to reduce smoking and improve wellbeing" },
-        { id: null, label: "SMERU evaluation notes mental health and tourism as recurring Bali policy themes", source: "SMERU 2026" }
-      ],
-      kalimantan: [
-        { id: "kalimantan_brainrot_01", label: "Brain rot Wikithon addresses decline in focus and critical thinking from digital overconsumption" },
-        { id: null, label: "BASAkalimantan policy dialogue frames brain rot as a generational threat", source: "BASAkalimantan 2025" }
-      ],
-      sulsel: [
-        { id: "sulsel_mental_01", label: "Youth challenge stigma around mental health and encourage peer support" },
-        { id: "sulsel_pendidikan_01", label: "School violence is discussed as a cause of mental harm" }
-      ]
+      bali: [ { id: "bali_ngirangin_02", label: "Youth propose positive outlets (sports, arts) to reduce smoking and improve wellbeing" }, { id: null, label: "SMERU evaluation notes mental health as a recurring Bali policy theme", source: "SMERU 2026" } ],
+      kalimantan: [ { id: "kalimantan_brainrot_01", label: "Brain rot Wikithon addresses decline in focus from digital overconsumption" }, { id: null, label: "BASAkalimantan frames brain rot as a generational threat", source: "BASAkalimantan 2025" } ],
+      sulsel: [ { id: "sulsel_mental_01", label: "Youth challenge stigma around mental health and encourage peer support" }, { id: "sulsel_pendidikan_01", label: "School violence discussed as a cause of mental harm" } ]
     }
   },
-  {
-    theme: "Environmental degradation and waste",
-    description: "Waste management is a cross-regional concern, but the source differs: Bali focuses on ritual and temple waste during religious ceremonies; Kalimantan focuses on plastic pollution and everyday consumer waste; Sulsel links environmental issues to climate resilience and liveable space.",
+  { theme: "Environmental degradation and waste", description: "Waste is a cross-regional concern with different sources: Bali focuses on ritual and temple waste; Kalimantan on plastic pollution and everyday consumer waste; Sulsel links environment to climate resilience.",
     regions: {
-      bali: [
-        { id: "bali_waste_01", label: "Religious waste Wikithon addresses temple waste during Hindu ceremonies" },
-        { id: null, label: "Waste increases 40–50% during major religious celebrations", source: "BASAbali policy paper" }
-      ],
-      kalimantan: [
-        { id: "kalimantan_waste_01", label: "Plastic waste Wikithon promotes cloth bags and reusable containers" },
-        { id: null, label: "Plastic waste mitigation is BASAkalimantan's first public issue", source: "Poros Kalimantan 2025" }
-      ],
-      sulsel: [
-        { id: null, label: "Environment, liveable space, and climate resilience are among five priority issues for 2027", source: "Kongres Pemuda Sulsel 2026" },
-        { id: "sulsel_suarata_02", label: "Unsupportive environments (including economic and family conditions) drive school dropout" }
-      ]
+      bali: [ { id: "bali_waste_01", label: "Religious waste Wikithon addresses temple waste during Hindu ceremonies" }, { id: null, label: "Waste rises 40–50% during major religious celebrations", source: "BASAbali policy paper" } ],
+      kalimantan: [ { id: "kalimantan_waste_01", label: "Plastic waste Wikithon promotes cloth bags and reusable containers" }, { id: null, label: "Plastic waste mitigation is BASAkalimantan's first public issue", source: "Poros Kalimantan 2025" } ],
+      sulsel: [ { id: null, label: "Environment and climate resilience among five priority issues for 2027", source: "Kongres Pemuda Sulsel 2026" }, { id: "sulsel_suarata_02", label: "Unsupportive environments drive school dropout" } ]
     }
   },
-  {
-    theme: "Education, safety, and school violence",
-    description: "Education appears across all three wikis, but the angle varies: Sulsel focuses heavily on violence, bullying, and safe spaces; Kalimantan frames education through the NEET lens (youth not in education, employment, or training); Bali connects education to smoking prevention and youth development.",
+  { theme: "Education, safety, and school violence", description: "Education appears across all three wikis with different angles: Sulsel on violence and safe spaces; Kalimantan through the NEET lens; Bali through smoking prevention and youth development.",
     regions: {
-      bali: [
-        { id: "bali_ngirangin_02", label: "Anti-smoking campaigns involve student ambassadors and creative communities" },
-        { id: null, label: "Bali's youth development index is among the highest nationally, but disparities remain", source: "Kemenpora IPP 2024" }
-      ],
-      kalimantan: [
-        { id: "kalimantan_neet_01", label: "NEET rate in South Kalimantan reaches 21.17%, framing education as an employment pipeline issue" }
-      ],
-      sulsel: [
-        { id: "sulsel_pendidikan_01", label: "School violence persists despite regulations; youth call for 'care for your friends' culture" },
-        { id: "sulsel_suarata_01", label: "Youth propose safe spaces for victims of violence with secure data" },
-        { id: "sulsel_suarata_02", label: "School dropout is linked to economic hardship and unsupportive environments, not laziness" }
-      ]
+      bali: [ { id: "bali_ngirangin_02", label: "Anti-smoking campaigns involve student ambassadors and creative communities" }, { id: null, label: "Bali youth development index among the highest nationally", source: "Kemenpora IPP 2024" } ],
+      kalimantan: [ { id: "kalimantan_neet_01", label: "NEET rate in South Kalimantan reaches 21.17%" } ],
+      sulsel: [ { id: "sulsel_pendidikan_01", label: "School violence persists despite regulations" }, { id: "sulsel_suarata_01", label: "Youth propose safe spaces for victims with secure data" }, { id: "sulsel_suarata_02", label: "School dropout linked to economic hardship, not laziness" } ]
     }
   },
-  {
-    theme: "Language, culture, and identity",
-    description: "All three wikis exist to preserve and elevate local languages—Balinese, Banjar, Makassar, and Bugis. Youth propose using technology (AI translation, digital dictionaries) to keep these languages alive, and they connect cultural preservation to civic participation and local identity.",
+  { theme: "Language, culture, and identity", description: "All three wikis exist to preserve and elevate local languages. Youth propose using technology to keep these languages alive, and connect cultural preservation to civic participation.",
     regions: {
-      bali: [
-        { id: "bali_aguron_01", label: "Youth propose AI to translate ancient palm-leaf manuscripts into Latin script" },
-        { id: null, label: "BASAbali runs the first online Balinese dictionary with etymological references", source: "BASAbali" }
-      ],
-      kalimantan: [
-        { id: null, label: "BASAkalimantan launched a digital Banjar dictionary in 2024", source: "BASAkalimantan 2024" },
-        { id: null, label: "Youth park-naming Wikithon produced Banjarese names for new public spaces", source: "BASAkalimantan policy paper" }
-      ],
-      sulsel: [
-        { id: null, label: "BASAsulsel maintains a Makassarese digital dictionary with Rumata' Artspace", source: "BASAsulsel" },
-        { id: null, label: "Language, culture, and local identity are among five priority issues for 2027", source: "Kongres Pemuda Sulsel 2026" }
-      ]
+      bali: [ { id: "bali_aguron_01", label: "Youth propose AI to translate ancient palm-leaf manuscripts into Latin" }, { id: null, label: "BASAbali runs the first online Balinese dictionary", source: "BASAbali" } ],
+      kalimantan: [ { id: "kalimantan_taman_01", label: "Park-naming Wikithon produced Banjarese names for public spaces" }, { id: null, label: "BASAkalimantan launched a digital Banjar dictionary in 2024", source: "BASAkalimantan 2024" } ],
+      sulsel: [ { id: null, label: "BASAsulsel maintains a Makassarese digital dictionary", source: "BASAsulsel" }, { id: null, label: "Language, culture, and local identity among five priority issues for 2027", source: "Kongres Pemuda Sulsel 2026" } ]
     }
   },
-  {
-    theme: "Digital transformation and access",
-    description: "Youth across regions are grappling with what digitalisation means for participation. Bali and Sulsel discuss digital tools for language and public services; Kalimantan focuses on the harms of digital overload. The common thread: digital technology is not neutral—it can include or exclude, and youth want it governed with them, not for them.",
+  { theme: "Digital transformation and access", description: "Youth across regions grapple with what digitalisation means for participation. Bali and Sulsel discuss digital tools for language and public services; Kalimantan focuses on harms of digital overload.",
     regions: {
-      bali: [
-        { id: "bali_aguron_01", label: "AI translation is proposed as a bridge between tradition and technology" }
-      ],
-      kalimantan: [
-        { id: "kalimantan_brainrot_01", label: "Digital overload is framed as a health and cognitive threat" }
-      ],
-      sulsel: [
-        { id: "sulsel_suarata_03", label: "Digital public services are criticized for 'sectoral ego' and complexity that excludes vulnerable users" }
-      ]
+      bali: [ { id: "bali_aguron_01", label: "AI translation proposed as a bridge between tradition and technology" } ],
+      kalimantan: [ { id: "kalimantan_brainrot_01", label: "Digital overload framed as a health and cognitive threat" } ],
+      sulsel: [ { id: "sulsel_suarata_03", label: "Digital public services criticized for 'sectoral ego' and complexity" } ]
     }
   }
 ];
 
-// ============================================================
-// AUTH
-// ============================================================
+/* =====================================================================
+   PRECOMPUTED THEMES (5 clusters, each entry once)
+   ===================================================================== */
+const PRECOMPUTED_THEMES = [
+  { theme: "Public health and youth wellbeing", summary: "Youth propose creative, peer-led approaches to anti-smoking and wellbeing—campaigns, positive outlets, and community incentives rather than rules alone.", source_ids: ["bali_ngirangin_02", "bali_ngirangin_03", "sulsel_mental_01"] },
+  { theme: "Environmental degradation and waste", summary: "Waste surfaces differently across regions—ritual and temple waste in Bali, plastic pollution in Kalimantan—but the underlying concern is shared.", source_ids: ["bali_waste_01", "kalimantan_waste_01"] },
+  { theme: "Education, safety, and school violence", summary: "From school violence and safe spaces to dropout and NEET, youth name the structural causes behind educational exclusion rather than blaming individuals.", source_ids: ["sulsel_pendidikan_01", "sulsel_suarata_01", "sulsel_suarata_02", "kalimantan_neet_01"] },
+  { theme: "Language, culture, and identity", summary: "Youth propose using technology—AI translation, digital dictionaries, participatory naming—to keep local languages and cultural knowledge retrievable.", source_ids: ["bali_aguron_01", "kalimantan_taman_01"] },
+  { theme: "Digital transformation and access", summary: "Digital tools are not neutral: they can include or exclude. Youth criticise opaque public-service apps and flag the cognitive costs of digital overload.", source_ids: ["sulsel_suarata_03", "kalimantan_brainrot_01"] }
+];
+
+/* =====================================================================
+   PRECOMPUTED ANSWERS
+   ===================================================================== */
+const PRECOMPUTED_ANSWERS = [
+  { question: "What do youth propose about reducing smoking in Bali?",
+    keywords: ["smok", "rokok", "bali", "anti", "health", "tobacco", "cigarette"],
+    answer: "Youth in Bali propose moving beyond regulation alone. Two proposals stand out. First, creative, peer-led campaigns on social media—using local influencers, creative communities, and student ambassadors rather than top-down warnings [bali_ngirangin_02]. Second, community-structured incentives: a 'Smoke-Free Banjar' program that rewards neighborhoods maintaining smoke-free environments with support for youth activities, plus a cigarette-butt exchange that trades waste for tree seedlings or vouchers [bali_ngirangin_03]. The common thread is that regulation is seen as necessary but insufficient—youth want approaches that meet them where they are.",
+    source_ids: ["bali_ngirangin_02", "bali_ngirangin_03"] },
+  { question: "How is mental health discussed across the three regions?",
+    keywords: ["mental", "health", "stigma", "wellbeing", "brain", "digital", "depression", "anxiety"],
+    answer: "Mental health appears across all three wikis, but the entry points differ. In South Sulawesi, youth challenge the stigma that frames mental disorders as 'lack of worship' or 'lack of gratitude,' and argue that peer support can change help-seeking behavior [sulsel_mental_01]. They also link school violence to mental harm—seeing safety and mental health as connected rather than separate issues [sulsel_pendidikan_01]. In Kalimantan, the concern is framed as 'brain rot'—the decline in focus and critical thinking from excessive digital content consumption—and treated as a collective, generational risk rather than an individual failing [kalimantan_brainrot_01]. In Bali, the wellbeing angle is embedded in public-health proposals: youth argue that positive outlets such as sports, arts, and environmental activities reduce both smoking and broader distress [bali_ngirangin_02]. The through-line: youth treat mental health as structural and social, not purely individual.",
+    source_ids: ["sulsel_mental_01", "sulsel_pendidikan_01", "kalimantan_brainrot_01", "bali_ngirangin_02"] },
+  { question: "What do youth across regions say about waste and environment?",
+    keywords: ["waste", "sampah", "environment", "plastic", "pollution", "climate", "clean"],
+    answer: "Waste is a shared concern with regionally distinct sources. In Bali, the focus is ritual and temple waste—the volume generated during major Hindu celebrations, and the challenge of managing it without disrupting religious practice [bali_waste_01]. In Kalimantan, the focus is plastic pollution and everyday consumption—replacing single-use bags with reusable cloth bags, and building the habit of reduction rather than only recycling [kalimantan_waste_01]. In South Sulawesi, environment appears through the lens of liveable space and climate resilience, and is named among the priority issues youth want addressed going into 2027. The pattern: youth do not treat waste as a technical problem alone—they connect it to cultural practice, daily habit, and public space.",
+    source_ids: ["bali_waste_01", "kalimantan_waste_01"] }
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
 let currentUser = null;
+let themesAnalyzed = false;
+let crossRegionRendered = false;
+let liveClusters = [];
+const FLAGS_KEY = 'bsibu_theme_flags_v1';
+let themeFlags = [];
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
 async function handleSignIn() {
   const btn = document.getElementById('signInBtn');
   btn.disabled = true; btn.textContent = 'Signing in…';
   try {
     await puter.auth.signIn();
     currentUser = await puter.auth.getUser();
-    document.getElementById('userInfo').innerHTML = `Signed in as <strong>${currentUser.username}</strong>`;
-    btn.style.display = 'none';
+    renderAuth();
+    clearNotices();
   } catch (e) {
     btn.disabled = false; btn.textContent = 'Sign in with Puter';
     document.getElementById('userInfo').textContent = 'Sign-in failed. Try again.';
   }
 }
+function renderAuth() {
+  const dot = document.getElementById('authDot');
+  const label = document.getElementById('userInfo');
+  const btn = document.getElementById('signInBtn');
+  if (currentUser) {
+    dot.classList.add('on');
+    label.innerHTML = `Signed in as <strong>${escapeHtml(currentUser.username)}</strong>`;
+    btn.style.display = 'none';
+  } else {
+    dot.classList.remove('on');
+    label.textContent = 'Not signed in';
+    btn.style.display = '';
+    btn.disabled = false;
+    btn.textContent = 'Sign in with Puter';
+  }
+  updateFindCaption();
+}
+function clearNotices() {
+  document.getElementById('themeNotice').innerHTML = '';
+  document.getElementById('queryError').innerHTML = '';
+}
 (async () => {
-  try {
-    currentUser = await puter.auth.getUser();
-    if (currentUser) {
-      document.getElementById('userInfo').innerHTML = `Signed in as <strong>${currentUser.username}</strong>`;
-      document.getElementById('signInBtn').style.display = 'none';
-    }
-  } catch (_) {}
+  try { currentUser = await puter.auth.getUser(); } catch (_) { currentUser = null; }
+  renderAuth();
+  bootPrecomputed();
+  renderQueryShortcutsFromPrecomputed();
+  renderFlags();
 })();
 
-// ============================================================
-// TABS
-// ============================================================
+/* =====================================================================
+   TABS
+   ===================================================================== */
 function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
 }
 
-// ============================================================
-// THEME ANALYSIS + DYNAMIC SHORTCUTS
-// ============================================================
-let themesAnalyzed = false;
-let analyzedClusters = [];
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function escapeHtml(s) {
+  if (typeof s !== 'string') return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function regionOf(wiki) {
+  if (!wiki) return 'Basaibu';
+  if (wiki.includes('bali')) return 'Bali';
+  if (wiki.includes('kalimantan')) return 'Kalimantan';
+  if (wiki.includes('sulsel')) return 'Sulsel';
+  return 'Basaibu';
+}
+function entryById(id) { return DELIBERATION_DATA.find(d => d.id === id); }
+function tokenize(s) {
+  return s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+}
 
+/* =====================================================================
+   BOOT PRECOMPUTED THEMES
+   ===================================================================== */
+function bootPrecomputed() {
+  document.getElementById('themeBanner').innerHTML = `<div class="demo-banner">Showing <strong>precomputed results</strong> so you can explore without signing in. Sign in to run live analysis on your own question.</div>`;
+  renderThemes(PRECOMPUTED_THEMES, true);
+}
+
+/* =====================================================================
+   THEME RENDERING
+   ===================================================================== */
+function renderThemes(clusters, precomputed) {
+  const results = document.getElementById('themeResults');
+  document.getElementById('themeCount').textContent = `${clusters.length} cluster${clusters.length !== 1 ? 's' : ''}`;
+  const colors = ['#6c8cff', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa', '#38bdf8'];
+
+  results.innerHTML = `<div class="theme-grid">` + clusters.map((c, i) => {
+    const color = colors[i % colors.length];
+    const flag = themeFlags.find(f => f.theme === c.theme);
+    const sources = (c.source_ids || []).map(id => {
+      const e = entryById(id);
+      if (!e) return '';
+      return `<li>
+        <span class="src-id">${escapeHtml(id)}</span>
+        <span class="src-text">
+          <span class="lang-tag region">${escapeHtml(regionOf(e.wiki))} · EN</span>
+          ${escapeHtml(e.text.slice(0, 105))}… 
+          <a href="${e.source_url}" target="_blank" onclick="event.stopPropagation()">source ↗</a>
+        </span>
+      </li>`;
+    }).join('');
+    return `<div class="theme-card ${flag ? 'flagged' : ''}">
+      <div class="theme-name"><span class="dot" style="background:${color};"></span>${escapeHtml(c.theme)}</div>
+      <div class="theme-meta">
+        ${(c.source_ids || []).length} source${(c.source_ids || []).length !== 1 ? 's' : ''}
+        <span class="lang-tag">EN</span>
+      </div>
+      ${c.summary ? `<p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:0.5rem;">${escapeHtml(c.summary)}</p>` : ''}
+      <ul class="source-list">${sources}</ul>
+      <div class="theme-foot">
+        <button class="flag-btn ${flag ? 'on' : ''}" onclick="toggleFlag('${escapeHtml(c.theme).replace(/'/g, "\\'")}')">
+          ${flag ? 'Flagged — misrepresents source' : 'Flag this theme'}
+        </button>
+        ${flag ? `<span class="flag-count">1 open objection</span>` : ''}
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+
+  if (!precomputed) {
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('analyzeSpinner').style.display = 'none';
+    document.getElementById('analyzeBtnText').textContent = 'Re-run live analysis';
+    document.getElementById('analyzeStatus').style.display = 'none';
+  }
+}
+
+/* =====================================================================
+   FLAGGING
+   ===================================================================== */
+function toggleFlag(theme) {
+  const idx = themeFlags.findIndex(f => f.theme === theme);
+  if (idx >= 0) themeFlags.splice(idx, 1);
+  else themeFlags.push({ theme, date: new Date().toISOString().slice(0, 10) });
+  try { localStorage.setItem(FLAGS_KEY, JSON.stringify(themeFlags)); } catch (_) {}
+  renderFlags();
+  renderThemes(PRECOMPUTED_THEMES, true);
+}
+function renderFlags() {
+  const panel = document.getElementById('flagsPanel');
+  const list = document.getElementById('flagsList');
+  if (!themeFlags.length) { panel.style.display = 'none'; return; }
+  panel.style.display = '';
+  list.innerHTML = themeFlags.map(f =>
+    `<div class="flag-item">
+      <span class="flag-date">${escapeHtml(f.date)}</span>
+      <span class="flag-theme">${escapeHtml(f.theme)} — open objection from a contributor</span>
+    </div>`
+  ).join('');
+}
+
+/* =====================================================================
+   LIVE ANALYSIS
+   ===================================================================== */
 async function analyzeThemes() {
-  if (themesAnalyzed) return;
+  if (!currentUser) {
+    document.getElementById('themeNotice').innerHTML = `<div class="notice">Live analysis needs a Puter sign-in. Precomputed results are shown below. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`;
+    return;
+  }
   const btn = document.getElementById('analyzeBtn');
   const btnText = document.getElementById('analyzeBtnText');
   const spinner = document.getElementById('analyzeSpinner');
   const status = document.getElementById('analyzeStatus');
-  const results = document.getElementById('themeResults');
 
   btn.disabled = true; spinner.style.display = 'inline-block';
   btnText.textContent = 'Analyzing…'; status.style.display = 'inline-flex';
+  document.getElementById('themeBanner').innerHTML = '';
 
-  const entries = DELIBERATION_DATA.map(d => `[${d.id}] (theme hint: ${d.theme_hint})\n${d.text}`).join('\n\n---\n\n');
-  const systemPrompt = `You are a civic deliberation analyst. Cluster the entries into 3–5 thematic groups based on what they are actually about. Return ONLY valid JSON array. Each object: "theme" (3-6 words), "summary" (one sentence), "source_ids" (array of entry IDs), "languages" (array, use "english"). Every entry must appear in exactly one cluster. Ground themes in content, not hints.`;
-  const userPrompt = `Entries:\n\n${entries}\n\nReturn the JSON array.`;
+  const entries = DELIBERATION_DATA.map(d => `[${d.id}] (hint: ${d.theme_hint})\n${d.text}`).join('\n\n---\n\n');
+  const system = `You are a civic deliberation analyst. Cluster the entries into 3–5 thematic groups based on what they are actually about. Return ONLY valid JSON array. Each object: "theme" (3-6 words), "summary" (one sentence), "source_ids" (array of entry IDs). Every entry must appear in exactly one cluster. Ground themes in content, not hints.`;
+  const user = `Entries:\n\n${entries}\n\nReturn the JSON array.`;
 
   try {
-    const response = await puter.ai.chat([{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], { model: 'gpt-4o-mini' });
-    const raw = extractText(response);
-    const clusters = parseJSONFromModel(raw);
-    if (!clusters || !Array.isArray(clusters)) throw new Error('Invalid cluster array.');
-    analyzedClusters = clusters;
-    renderThemes(clusters);
-    updateQueryShortcuts(clusters);
+    const resp = await puter.ai.chat([{role:'system',content:system},{role:'user',content:user}], { model: 'gpt-4o-mini' });
+    const raw = extractText(resp);
+    const parsed = parseJSONLoose(raw);
+    if (!Array.isArray(parsed)) throw new Error('Model did not return a cluster array.');
     themesAnalyzed = true;
+    liveClusters = parsed;
+    renderThemes(parsed, false);
+    updateQueryShortcuts(parsed);
+    updateFindCaption();
   } catch (e) {
-    results.innerHTML = `<div class="error-box">Theme analysis failed: ${escapeHtml(e.message)}</div>`;
+    document.getElementById('themeNotice').innerHTML = `<div class="error-box">Live analysis failed: ${escapeHtml(e.message)}. Precomputed results below.</div>`;
+    renderThemes(PRECOMPUTED_THEMES, true);
+  } finally {
     btn.disabled = false; spinner.style.display = 'none';
-    btnText.textContent = 'Analyze themes with AI'; status.style.display = 'none';
+    btnText.textContent = 'Re-run live analysis'; status.style.display = 'none';
   }
 }
 
+/* =====================================================================
+   QUERY SHORTCUTS
+   ===================================================================== */
+function renderQueryShortcutsFromPrecomputed() {
+  const box = document.getElementById('queryShortcuts');
+  box.innerHTML = '';
+  PRECOMPUTED_ANSWERS.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn secondary small';
+    b.textContent = a.question;
+    b.onclick = () => setQuery(a.question);
+    box.appendChild(b);
+  });
+}
 function updateQueryShortcuts(clusters) {
-  const container = document.getElementById('queryShortcuts');
-  container.innerHTML = '';
-  clusters.forEach(c => {
-    const btn = document.createElement('button');
-    btn.className = 'btn secondary';
-    btn.style.fontSize = '0.75rem';
-    btn.style.padding = '0.35rem 0.8rem';
-    btn.textContent = c.theme;
-    btn.onclick = () => setQuery(`What do youth propose about ${c.theme.toLowerCase()}?`);
-    container.appendChild(btn);
+  const box = document.getElementById('queryShortcuts');
+  box.innerHTML = '';
+  clusters.slice(0, 5).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'btn secondary small';
+    b.textContent = c.theme;
+    b.onclick = () => setQuery(`What do youth propose about ${c.theme.toLowerCase()}?`);
+    box.appendChild(b);
   });
 }
 
-function renderThemes(clusters) {
-  const results = document.getElementById('themeResults');
-  document.getElementById('themeCount').textContent = `${clusters.length} cluster${clusters.length !== 1 ? 's' : ''}`;
-  const colors = ['#6c8cff', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa', '#38bdf8'];
-  results.innerHTML = `<div class="theme-grid">` + clusters.map((c, i) => {
-    const color = colors[i % colors.length];
-    const sources = (c.source_ids || []).map(id => {
-      const entry = DELIBERATION_DATA.find(d => d.id === id);
-      return entry ? `<li><span class="src-id">${escapeHtml(id)}</span><span class="src-text">${escapeHtml(entry.text.slice(0, 110))}…</span></li>` : '';
-    }).join('');
-    return `<div class="theme-card"><div class="theme-name"><span class="dot" style="background:${color};"></span>${escapeHtml(c.theme || 'Unnamed theme')}</div><div class="theme-meta">${(c.languages || []).map(l => `<span class="lang-tag">${escapeHtml(l)}</span>`).join('')}<span>${(c.source_ids || []).length} sources</span></div>${c.summary ? `<p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:0.6rem;">${escapeHtml(c.summary)}</p>` : ''}<ul class="source-list">${sources}</ul></div>`;
-  }).join('') + `</div>`;
-  document.getElementById('analyzeBtn').disabled = false;
-  document.getElementById('analyzeSpinner').style.display = 'none';
-  document.getElementById('analyzeBtnText').textContent = 'Re-analyze themes';
-  document.getElementById('analyzeStatus').style.display = 'none';
-}
-
-// ============================================================
-// CROSS-REGIONAL THEMES RENDERER
-// ============================================================
-let crossRegionRendered = false;
-function renderCrossRegionThemes() {
-  if (crossRegionRendered) return;
-  const results = document.getElementById('crResults');
-  const countEl = document.getElementById('crCount');
-  const btn = document.getElementById('crBtn');
-  const btnText = document.getElementById('crBtnText');
-  const status = document.getElementById('crStatus');
-
-  btn.disabled = true; btnText.textContent = 'Rendering…';
-  status.style.display = 'inline-flex';
-
-  setTimeout(() => {
-    const colors = ['#6c8cff', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa'];
-    results.innerHTML = `<div class="cross-region-grid">` + CROSS_REGIONAL_THEMES.map((t, i) => {
-      const color = colors[i % colors.length];
-      const renderRegion = (regionKey, regionLabel) => {
-        const entries = t.regions[regionKey] || [];
-        return `<div class="region-col"><div class="region-name">${regionLabel}</div>` +
-          entries.map(e => {
-            const linkedEntry = e.id ? DELIBERATION_DATA.find(d => d.id === e.id) : null;
-            const label = linkedEntry ? linkedEntry.text.slice(0, 80) + '…' : e.label;
-            return `<div class="region-entry">${e.id ? `<span class="src-id" style="font-family:var(--mono);font-size:0.62rem;color:var(--accent);">${e.id}</span> ` : ''}${escapeHtml(label)}</div>`;
-          }).join('') + `</div>`;
-      };
-      return `<div class="cross-region-card"><div class="cr-theme"><span class="dot" style="background:${color};width:8px;height:8px;border-radius:50%;display:inline-block;"></span>${escapeHtml(t.theme)}</div><div class="cr-desc">${escapeHtml(t.description)}</div><div class="region-columns">${renderRegion('bali', 'Bali')}${renderRegion('kalimantan', 'Kalimantan')}${renderRegion('sulsel', 'Makassar / Sulsel')}</div></div>`;
-    }).join('') + `</div>`;
-    countEl.textContent = `${CROSS_REGIONAL_THEMES.length} themes`;
-    btn.disabled = false; btnText.textContent = 'Cross-regional connections shown';
-    status.style.display = 'none';
-    crossRegionRendered = true;
-  }, 300);
-}
-
-// ============================================================
-// QUERY / RAG — source items now link to original URL
-// ============================================================
+/* =====================================================================
+   QUERY
+   ===================================================================== */
 function setQuery(q) {
   document.getElementById('queryInput').value = q;
   document.getElementById('queryInput').focus();
+}
+
+function findPrecomputed(question) {
+  const qt = tokenize(question);
+  if (!qt.length) return null;
+  let best = null, bestScore = 0;
+  PRECOMPUTED_ANSWERS.forEach(a => {
+    const hay = (a.question + ' ' + a.keywords.join(' ')).toLowerCase();
+    let score = 0;
+    qt.forEach(w => {
+      if (hay.includes(w)) score += 2;
+      else if (a.keywords.some(k => w.startsWith(k) || k.startsWith(w))) score += 1;
+    });
+    if (score > bestScore) { bestScore = score; best = a; }
+  });
+  return bestScore >= 2 ? best : null;
+}
+
+function renderAnswer(answerText, sourceIds, precomputed) {
+  const sources = sourceIds.map(id => entryById(id)).filter(Boolean);
+  const banner = precomputed
+    ? `<div class="notice" style="margin-bottom:0.9rem;">Precomputed answer — sign in to ask a live question of your own. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`
+    : '';
+  return `${banner}<div class="answer-box">
+    <div class="answer-label">
+      ${precomputed ? 'Precomputed synthesis' : 'Live AI synthesis'}
+      <span class="tag">${precomputed ? 'DEMO' : 'LIVE'}</span>
+    </div>
+    <div class="answer-text">${escapeHtml(answerText)}</div>
+    <div class="sources-label">Traceable sources (${sources.length})</div>
+    ${sources.map(s => `
+      <div class="source-item" onclick="window.open('${s.source_url}','_blank')">
+        <span class="src-badge">${escapeHtml(s.id)}</span>
+        <span class="src-detail">
+          <span class="lang-tag region">${escapeHtml(regionOf(s.wiki))} · EN</span>
+          ${escapeHtml(s.text.slice(0, 130))}… 
+          <a href="${s.source_url}" target="_blank" onclick="event.stopPropagation()">View original ↗</a>
+        </span>
+      </div>`).join('')}
+  </div>`;
 }
 
 async function runQuery() {
   const input = document.getElementById('queryInput');
   const question = input.value.trim();
   if (!question) return;
+
   const btn = document.getElementById('queryBtn');
   const btnText = document.getElementById('queryBtnText');
   const spinner = document.getElementById('querySpinner');
-  const errorBox = document.getElementById('queryError');
   const results = document.getElementById('queryResults');
 
+  if (!currentUser) {
+    const match = findPrecomputed(question);
+    if (match) {
+      results.innerHTML = renderAnswer(match.answer, match.source_ids, true);
+    } else {
+      results.innerHTML = `<div class="notice">No precomputed answer matches that question. Sign in to run a live query. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`;
+    }
+    return;
+  }
+
   btn.disabled = true; btnText.textContent = 'Thinking…';
-  spinner.style.display = 'inline-block'; errorBox.innerHTML = '';
-  results.innerHTML = `<div class="empty-state"><span class="spinner" style="margin:0 auto 0.8rem;"></span>Retrieving relevant entries and synthesizing…</div>`;
+  spinner.style.display = 'inline-block';
+  results.innerHTML = `<div class="empty-state"><span class="spinner" style="margin:0 auto 0.7rem;"></span>Retrieving and synthesizing…</div>`;
 
-  const scored = DELIBERATION_DATA.map(entry => {
-    const qWords = question.toLowerCase().split(/\s+/).filter(w => w.length > 2);
-    const text = entry.text.toLowerCase();
-    let score = 0;
-    qWords.forEach(w => { if (text.includes(w)) score++; });
-    if (entry.theme_hint.toLowerCase().split(/[\s/]+/).some(t => question.toLowerCase().includes(t))) score += 2;
-    return { entry, score };
-  }).sort((a, b) => b.score - a.score);
-  const topEntries = scored.slice(0, 6).map(s => s.entry);
-
-  const context = topEntries.map(e => `[${e.id}] (${e.wiki}, theme: ${e.theme_hint})\n${e.text}`).join('\n\n---\n\n');
-  const systemPrompt = `You are a civic deliberation synthesizer for Basaibu. Answer ONLY using the provided context. Cite source IDs in square brackets like [bali_ngirangin_02]. If context is insufficient, say so. Keep answer concise (2-4 paragraphs). Do not invent source IDs or claims.`;
-  const userPrompt = `Context entries:\n\n${context}\n\nQuestion: ${question}\n\nAnswer using only the context, with citations in square brackets.`;
+  const qWords = tokenize(question);
+  const scored = DELIBERATION_DATA.map(e => {
+    let s = 0; const t = e.text.toLowerCase();
+    qWords.forEach(w => { if (t.includes(w)) s++; });
+    if (e.theme_hint.toLowerCase().split(/[\s/]+/).some(h => question.toLowerCase().includes(h))) s += 2;
+    return { e, s };
+  }).sort((a, b) => b.s - a.s);
+  const top = scored.slice(0, 6).map(x => x.e);
+  const context = top.map(e => `[${e.id}] (${e.wiki}, theme: ${e.theme_hint})\n${e.text}`).join('\n\n---\n\n');
+  const system = `You are a civic deliberation synthesizer. Answer ONLY using the provided context. Cite source IDs in square brackets like [bali_ngirangin_02]. If context is insufficient, say so. Keep answer concise (2-4 paragraphs). Do not invent source IDs or claims.`;
+  const user = `Context entries:\n\n${context}\n\nQuestion: ${question}\n\nAnswer using only the context, with citations in square brackets.`;
 
   try {
-    const response = await puter.ai.chat([{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], { model: 'gpt-4o-mini' });
-    const answerText = extractText(response);
-    const citedIds = [...new Set((answerText.match(/\[([a-z_0-9]+)\]/g) || []).map(m => m.replace(/[\[\]]/g, '')).filter(id => DELIBERATION_DATA.some(d => d.id === id)))];
-    const sourcesToShow = citedIds.length > 0 ? DELIBERATION_DATA.filter(d => citedIds.includes(d.id)) : topEntries;
-    results.innerHTML = `<div class="answer-box"><div class="answer-label">AI synthesis (grounded in English versions)</div><div class="answer-text">${escapeHtml(answerText)}</div><div class="sources-label">Traceable sources (${sourcesToShow.length})</div>${sourcesToShow.map(s => `<div class="source-item" onclick="window.open('${s.source_url}', '_blank')"><span class="src-badge">${escapeHtml(s.id)}</span><span class="src-detail">${escapeHtml(s.text.slice(0, 140))}… <a class="src-link" href="${s.source_url}" target="_blank" onclick="event.stopPropagation()">View original ↗</a></span></div>`).join('')}</div>`;
+    const resp = await puter.ai.chat([{role:'system',content:system},{role:'user',content:user}], { model: 'gpt-4o-mini' });
+    const answer = extractText(resp);
+    const cited = [...new Set((answer.match(/\[([a-z_0-9]+)\]/g) || []).map(m => m.replace(/[\[\]]/g,'')).filter(id => entryById(id)))];
+    const ids = cited.length ? cited : top.map(t => t.id);
+    results.innerHTML = renderAnswer(answer, ids, false);
   } catch (e) {
-    results.innerHTML = '';
-    errorBox.innerHTML = `<div class="error-box">Query failed: ${escapeHtml(e.message)}</div>`;
+    results.innerHTML = `<div class="error-box">Query failed: ${escapeHtml(e.message)}</div>`;
   } finally {
     btn.disabled = false; btnText.textContent = 'Ask'; spinner.style.display = 'none';
   }
 }
 
-// ============================================================
-// HELPERS
-// ============================================================
-function extractText(response) {
-  if (typeof response === 'string') return response;
-  if (response && response.message && typeof response.message.content === 'string') return response.message.content;
-  if (response && typeof response.text === 'string') return response.text;
-  if (response && response.choices && response.choices[0] && response.choices[0].message) return response.choices[0].message.content;
-  return JSON.stringify(response);
+/* =====================================================================
+   CROSS-REGIONAL
+   ===================================================================== */
+function renderCrossRegionThemes() {
+  if (crossRegionRendered) return;
+  const results = document.getElementById('crResults');
+  const countEl = document.getElementById('crCount');
+  const btn = document.getElementById('crBtn');
+  btn.disabled = true; document.getElementById('crBtnText').textContent = 'Rendering…';
+
+  setTimeout(() => {
+    const colors = ['#6c8cff','#4ade80','#fbbf24','#f472b6','#a78bfa'];
+    results.innerHTML = `<div class="cross-region-grid">` + CROSS_REGIONAL_THEMES.map((t, i) => {
+      const color = colors[i % colors.length];
+      const col = (key, label) => `<div class="region-col"><div class="region-name">${label}</div>` +
+        (t.regions[key] || []).map(e => {
+          const linked = e.id ? entryById(e.id) : null;
+          const label2 = linked ? linked.text.slice(0, 78) + '…' : e.label;
+          const link = linked ? `<a href="${linked.source_url}" target="_blank">${escapeHtml(label2)}</a>` : escapeHtml(label2);
+          return `<div class="region-entry">${e.id ? `<span class="src-id">${escapeHtml(e.id)}</span> ` : ''}${link}</div>`;
+        }).join('') + `</div>`;
+      return `<div class="cross-region-card">
+        <div class="cr-theme"><span class="dot" style="background:${color};width:8px;height:8px;border-radius:50%;display:inline-block;"></span>${escapeHtml(t.theme)}</div>
+        <div class="cr-desc">${escapeHtml(t.description)}</div>
+        <div class="region-columns">${col('bali','Bali')}${col('kalimantan','Kalimantan')}${col('sulsel','Makassar / Sulsel')}</div>
+      </div>`;
+    }).join('') + `</div>`;
+    countEl.textContent = `${CROSS_REGIONAL_THEMES.length} themes`;
+    btn.disabled = false; document.getElementById('crBtnText').textContent = 'Cross-regional connections shown';
+    crossRegionRendered = true;
+  }, 250);
 }
-function parseJSONFromModel(raw) {
+
+/* =====================================================================
+   FIND ALLIES
+   ===================================================================== */
+function updateFindCaption() {
+  const el = document.getElementById('findCaption');
+  if (!el) return;
+  if (currentUser && themesAnalyzed && liveClusters.length) {
+    el.textContent = 'AI matching, informed by your live theme analysis.';
+  } else if (currentUser) {
+    el.textContent = 'Signed in. Run live analysis for AI matching.';
+  } else {
+    el.textContent = 'Local keyword matching — sign in for AI matching.';
+  }
+}
+
+function clearFind() {
+  document.getElementById('findInput').value = '';
+  document.getElementById('findResults').innerHTML = `<div class="empty-state"><span class="emoji">🤝</span>This view is for youth contributors, not juries. Describe what you care about, and see which proposals in other regions raise the same concern — before anyone scores them. The point is to find allies, not to be ranked.</div>`;
+  document.getElementById('findCount').style.display = 'none';
+  updateFindCaption();
+}
+
+function runFind() {
+  const raw = document.getElementById('findInput').value.trim();
+  const results = document.getElementById('findResults');
+  if (!raw) {
+    results.innerHTML = `<div class="notice">Write a sentence or two about what you care about first.</div>`;
+    return;
+  }
+
+  if (currentUser && themesAnalyzed && liveClusters.length) {
+    runFindAI(raw);
+    return;
+  }
+
+  if (currentUser && !themesAnalyzed) {
+    renderFindLocal(raw, `<div class="notice" style="margin-bottom:0.9rem;">Signed in, but live analysis has not been run. Showing local keyword matches. <button class="btn small" onclick="switchTab('themes');analyzeThemes();">Run live analysis for AI matching</button></div>`);
+    return;
+  }
+
+  renderFindLocal(raw, `<div class="notice" style="margin-bottom:0.9rem;">Local keyword matching — sign in and run live analysis for AI matching. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`);
+}
+
+function getLocalMatches(raw) {
+  const tokens = tokenize(raw);
+  const stop = new Set(['the','and','for','that','with','are','but','not','you','have','this','from','they','will','can','about','what','when','their','there','because','some','more','other','into','also','than','then','them','these','those','been','being','was','were','has','had','does','did','didn','isn','aren','weren','could','would','should','very','just','like','want','need','make','made','many','much','most','only','over','such','through','under','where','which','while','who','whom','why','how','all','any','both','each','few','own','same','too','now']);
+  const meaningful = tokens.filter(t => !stop.has(t) && t.length > 3);
+  if (!meaningful.length) return { error: true, matches: [] };
+  const scored = DELIBERATION_DATA.map(e => {
+    const text = (e.text + ' ' + e.theme_hint).toLowerCase();
+    const matched = meaningful.filter(t => text.includes(t));
+    const score = matched.length + (matched.length / meaningful.length);
+    return { e, matched, score };
+  }).filter(x => x.matched.length > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+  return { matches: scored };
+}
+
+function renderFindLocal(raw, banner) {
+  const results = document.getElementById('findResults');
+  const countEl = document.getElementById('findCount');
+  const { error, matches } = getLocalMatches(raw);
+
+  if (error) {
+    countEl.style.display = 'none';
+    results.innerHTML = (banner || '') + `<div class="notice">Try a more specific concern — for example, "students dropping out because of transport costs" or "waste from religious ceremonies".</div>`;
+    return;
+  }
+
+  if (!matches.length) {
+    countEl.style.display = 'none';
+    results.innerHTML = (banner || '') + `<div class="empty-state"><span class="emoji">🔎</span>No proposals in this small sample raise that concern. That does not mean nobody cares — it means the sample does not cover it yet. The full Basaibu wikis hold far more than these 13 entries.</div>`;
+    return;
+  }
+
+  countEl.textContent = `${matches.length} local match${matches.length !== 1 ? 'es' : ''}`;
+  countEl.style.display = '';
+  results.innerHTML = (banner || '') + matches.map(({ e, matched }) => `
+    <div class="find-result">
+      <div class="find-head">
+        <span class="region-badge">${escapeHtml(regionOf(e.wiki))}</span>
+        <span class="find-id">${escapeHtml(e.id)}</span>
+        <span style="font-size:0.68rem;color:var(--text-dim);margin-left:auto;">${escapeHtml(e.theme_hint)}</span>
+      </div>
+      <div class="find-snippet">${escapeHtml(e.text.slice(0, 220))}…</div>
+      <div class="find-match">Matched on: ${matched.slice(0, 6).map(escapeHtml).join(' · ')}</div>
+      <div style="margin-top:0.55rem;font-size:0.72rem;">
+        <a href="${e.source_url}" target="_blank">Read the full proposal ↗</a>
+      </div>
+    </div>
+  `).join('') + `<div style="font-size:0.72rem;color:var(--text-dim);margin-top:0.8rem;padding:0.7rem 0.9rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
+    This local view matches on shared words, not an opaque score. Once you sign in and run live analysis, matching becomes semantic.
+  </div>`;
+}
+
+async function runFindAI(raw) {
+  const results = document.getElementById('findResults');
+  const countEl = document.getElementById('findCount');
+  const btn = document.getElementById('findBtn');
+
+  results.innerHTML = `<div class="empty-state"><span class="spinner" style="margin:0 auto 0.7rem;"></span>Matching your concern against the proposals with AI, using your live theme analysis…</div>`;
+  if (btn) { btn.disabled = true; btn.textContent = 'Matching…'; }
+
+  const entries = DELIBERATION_DATA.map(e => `[${e.id}] (${regionOf(e.wiki)}, theme hint: ${e.theme_hint}): ${e.text}`).join('\n\n');
+  const themeContext = liveClusters.map(c => `- ${c.theme}: ${c.summary || ''} — source IDs: ${(c.source_ids || []).join(', ')}`).join('\n');
+  const validIds = DELIBERATION_DATA.map(e => e.id).join(', ');
+
+  const system = `You are matching a youth contributor's concern against a small corpus of policy proposals from Bali, Kalimantan, and South Sulawesi. You are not ranking proposals or judging them — you are helping the contributor find proposals that share their concern, across regions.
+
+You also have the live thematic clusters surfaced from the same corpus. Use them to inform matching: prefer proposals whose theme clearly shares the contributor's concern.
+
+Return ONLY a valid JSON array, no markdown, no backticks. Each object:
+- "id": the exact proposal ID from the corpus (must be one of: ${validIds})
+- "relevance": one sentence explaining the shared concern, written to the contributor
+- "theme": the live theme cluster name this proposal belongs to
+
+Rules:
+- Return 3-5 matches, most relevant first.
+- If nothing shares the concern, return [].
+- Never invent IDs.
+- Do not privilege one region. The point is finding allies across Bali, Kalimantan, and Sulsel equally.`;
+
+  const user = `Contributor's concern:\n"${raw}"\n\nLive themes surfaced from the corpus:\n${themeContext}\n\nCorpus entries:\n${entries}\n\nReturn the JSON array of matches.`;
+
+  try {
+    const resp = await puter.ai.chat(
+      [{ role: 'system', content: system }, { role: 'user', content: user }],
+      { model: 'gpt-4o-mini' }
+    );
+    const text = extractText(resp);
+    const parsed = parseJSONLoose(text);
+
+    if (!Array.isArray(parsed)) throw new Error('The matcher returned an unexpected format.');
+
+    const matches = parsed.filter(m => m && m.id && entryById(m.id));
+
+    if (!matches.length) {
+      countEl.style.display = 'none';
+      results.innerHTML = `<div class="empty-state"><span class="emoji">🔎</span>The AI found no proposals in this sample that share your concern. That does not mean nobody cares — it means these 13 entries do not cover it. The full Basaibu wikis hold far more.</div>`;
+      return;
+    }
+
+    countEl.textContent = `${matches.length} AI match${matches.length !== 1 ? 'es' : ''}`;
+    countEl.style.display = '';
+
+    results.innerHTML = `<div class="notice" style="margin-bottom:0.9rem;">Matched by AI using your live theme analysis. Each result cites the theme it belongs to.</div>` +
+      matches.map(m => {
+        const e = entryById(m.id);
+        return `<div class="find-result">
+          <div class="find-head">
+            <span class="region-badge">${escapeHtml(regionOf(e.wiki))}</span>
+            <span class="find-id">${escapeHtml(e.id)}</span>
+            <span style="font-size:0.68rem;color:var(--text-dim);margin-left:auto;">${escapeHtml(e.theme_hint)}</span>
+          </div>
+          <div class="find-snippet">${escapeHtml(e.text.slice(0, 220))}…</div>
+          ${m.theme ? `<div class="find-match" style="color:var(--accent);">Theme: ${escapeHtml(m.theme)}</div>` : ''}
+          ${m.relevance ? `<div style="font-size:0.76rem;color:var(--text);margin-top:0.35rem;line-height:1.5;">${escapeHtml(m.relevance)}</div>` : ''}
+          <div style="margin-top:0.55rem;font-size:0.72rem;">
+            <a href="${e.source_url}" target="_blank">Read the full proposal ↗</a>
+          </div>
+        </div>`;
+      }).join('') +
+      `<div style="font-size:0.72rem;color:var(--text-dim);margin-top:0.8rem;padding:0.7rem 0.9rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
+        AI matching is a suggestion, not a verdict. Use it to find proposals worth reading, not to decide what matters.
+      </div>`;
+  } catch (e) {
+    const { matches } = getLocalMatches(raw);
+    let html = `<div class="error-box">AI matching failed: ${escapeHtml(e.message)}. Showing local keyword matches instead.</div>`;
+    if (matches && matches.length) {
+      html += matches.map(({ e: entry, matched }) => `
+        <div class="find-result">
+          <div class="find-head">
+            <span class="region-badge">${escapeHtml(regionOf(entry.wiki))}</span>
+            <span class="find-id">${escapeHtml(entry.id)}</span>
+            <span style="font-size:0.68rem;color:var(--text-dim);margin-left:auto;">${escapeHtml(entry.theme_hint)}</span>
+          </div>
+          <div class="find-snippet">${escapeHtml(entry.text.slice(0, 220))}…</div>
+          <div class="find-match">Matched on: ${matched.slice(0, 6).map(escapeHtml).join(' · ')}</div>
+          <div style="margin-top:0.55rem;font-size:0.72rem;"><a href="${entry.source_url}" target="_blank">Read the full proposal ↗</a></div>
+        </div>
+      `).join('');
+    }
+    results.innerHTML = html;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Find related proposals →'; }
+  }
+}
+
+/* =====================================================================
+   AI HELPERS
+   ===================================================================== */
+function extractText(resp) {
+  if (typeof resp === 'string') return resp;
+  if (resp && resp.message && typeof resp.message.content === 'string') return resp.message.content;
+  if (resp && typeof resp.text === 'string') return resp.text;
+  if (resp && resp.choices && resp.choices[0] && resp.choices[0].message) return resp.choices[0].message.content;
+  return JSON.stringify(resp);
+}
+function parseJSONLoose(raw) {
   try { return JSON.parse(raw); } catch (_) {}
   const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
   if (fence) { try { return JSON.parse(fence[1].trim()); } catch (_) {} }
   const arr = raw.match(/\[[\s\S]*\]/);
   if (arr) { try { return JSON.parse(arr[0]); } catch (_) {} }
+  const obj = raw.match(/\{[\s\S]*\}/);
+  if (obj) { try { return JSON.parse(obj[0]); } catch (_) {} }
   return null;
 }
-function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
+/* =====================================================================
+   BOOT FLAGS
+   ===================================================================== */
+try {
+  const saved = localStorage.getItem(FLAGS_KEY);
+  if (saved) themeFlags = JSON.parse(saved);
+} catch (_) { themeFlags = []; }
 </script>
 </body>
 </html>
