@@ -1,4 +1,4 @@
-# BASAibu Deliberation Explorer
+# Deliberation Explorer
 
 A single-page prototype and a small reference corpus for exploring cross-language
 sensemaking over civic deliberation content from the BASAibu wikis in Bali,
