@@ -30,8 +30,9 @@ requires a free sign-in. The corpus itself can be read without any of that.
 | `language` | Language of the text in this record (all `english` here) |
 | `theme_hint` | The Wikithon topic page the entry belongs to, per the source wiki |
 | `parent_wikithon` | The Wikithon series the entry was submitted to |
-| `source_url` | Link to the original page on the source wiki |
+| `source_url` | Link to the original page* on the source wiki |
 | `text` | English-language text of the entry |
+
 
 ## What this corpus is
 
@@ -40,7 +41,7 @@ requires a free sign-in. The corpus itself can be read without any of that.
 - The **English-language versions** of those entries, so that reviewers can read
   the synthesis without needing Balinese, Banjar, or Makassar.
 - Texts are **excerpts or lightly normalized renderings** of what appears on the
-  source pages. Where the original is longer, `source_url` points to the full text.
+  source pages. Where the original is longer, `source_url` points to the full text. 
 - `theme_hint` is metadata from the source wiki's own topic pages. It is **not**
   an annotation produced by the author of this repository.
 
@@ -57,7 +58,7 @@ requires a free sign-in. The corpus itself can be read without any of that.
 
 Every record carries a `source_url`. Open it to confirm the entry exists and
 matches. If a link fails or a text diverges materially from the page, that record
-should be corrected or removed before this repository is cited as evidence.
+should be corrected or removed before this repository is cited as evidence. The URL is "guessed" during the retrieval process, there is a probability that it may not be accurate.
 
 ## Provenance and licensing
 
