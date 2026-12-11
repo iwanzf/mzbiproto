@@ -74,7 +74,7 @@ The prototype code in `index.html` may be reused freely.
 Using English versions in this prototype is a deliberate simplification. It lets a
 reviewer evaluate the sensemaking and traceability loop without needing to read
 three local languages. It is not a claim that English is the right input for the
-real system — the opposite. A known limitation of general multilingual models is
+real system, but the opposite. A known limitation of general multilingual models is
 that they tend to fall back to Indonesian or English when handling regional
 languages, which would flatten the linguistic diversity these wikis exist to
 protect. Working in the local languages is the point, and it is the harder problem.
