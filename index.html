@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236c8cff'/><text x='50' y='68' font-size='46' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'>B</text></svg>">
 <script src="https://js.puter.com/v2/"></script>
 <style>
+  /* ---- Design tokens ---- */
   :root {
     --bg: #0f1117; --surface: #1a1d27; --surface2: #232734; --border: #2e3345;
     --text: #e4e6ed; --text-dim: #9298a8; --accent: #6c8cff;
@@ -22,6 +23,7 @@
   a:hover { text-decoration: underline; }
   button { font-family: var(--font); cursor: pointer; }
 
+  /* ---- Top bar ---- */
   .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
   .header h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
   .header .badge { font-size: 0.62rem; background: var(--accent-soft); color: var(--accent); padding: 0.18rem 0.55rem; border-radius: 20px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -34,18 +36,18 @@
   .auth-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
   .auth-dot.on { background: var(--green); box-shadow: 0 0 0 3px rgba(74,222,128,.15); }
 
+  /* ---- Page shell ---- */
   .container { max-width: 1100px; margin: 0 auto; padding: 1.4rem 2rem 4rem; }
-
   .intro { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.3rem; margin-bottom: 0.9rem; font-size: 0.82rem; color: var(--text-dim); line-height: 1.65; }
   .intro strong { color: var(--text); }
   .intro .highlight { color: var(--accent); font-weight: 500; }
-
   .limits { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: var(--radius); padding: 0.85rem 1.1rem; margin-bottom: 1.4rem; font-size: 0.76rem; color: var(--text-dim); line-height: 1.6; }
   .limits b { color: var(--amber); font-weight: 600; display: block; margin-bottom: 0.35rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
   .limits ul { list-style: none; padding-left: 0; }
   .limits li { padding-left: 0.9rem; position: relative; }
   .limits li::before { content: '—'; position: absolute; left: 0; color: var(--text-dim); }
 
+  /* ---- Tabs ---- */
   .tabs { display: flex; gap: 0.25rem; margin-bottom: 1.3rem; background: var(--surface); padding: 0.3rem; border-radius: var(--radius); border: 1px solid var(--border); width: fit-content; flex-wrap: wrap; }
   .tab-btn { background: transparent; border: none; color: var(--text-dim); padding: 0.5rem 1.05rem; border-radius: 7px; font-size: 0.8rem; font-weight: 500; transition: all 0.15s; }
   .tab-btn.active { background: var(--surface2); color: var(--text); }
@@ -54,9 +56,9 @@
   .tab-panel.active { display: block; animation: fade .2s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
+  /* ---- Shared controls ---- */
   .section-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
   .count { font-size: 0.68rem; background: var(--surface2); color: var(--text-dim); padding: 0.12rem 0.45rem; border-radius: 10px; font-weight: 400; }
-
   .controls { display: flex; gap: 0.55rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
   .btn { background: var(--accent); color: #fff; border: none; padding: 0.5rem 1.05rem; border-radius: 7px; font-size: 0.79rem; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; gap: 0.4rem; }
   .btn:hover { opacity: 0.87; }
@@ -64,15 +66,17 @@
   .btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
   .btn.secondary:hover { border-color: var(--accent); }
   .btn.small { font-size: 0.73rem; padding: 0.35rem 0.8rem; }
-
   .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .loading { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-dim); font-size: 0.78rem; }
-
   .notice { background: var(--accent-soft); border: 1px solid rgba(108,140,255,.25); color: var(--text); font-size: 0.78rem; padding: 0.6rem 0.9rem; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
   .notice .btn.small { background: var(--accent); }
   .demo-banner { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.22); color: #d9c07a; font-size: 0.74rem; padding: 0.5rem 0.85rem; border-radius: 8px; margin-bottom: 1rem; }
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--text-dim); font-size: 0.82rem; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+  .empty-state .emoji { font-size: 1.6rem; margin-bottom: 0.5rem; display: block; }
+  .error-box { background: var(--red-soft); border: 1px solid rgba(239,68,68,0.3); color: var(--red); padding: 0.7rem 1rem; border-radius: var(--radius); font-size: 0.8rem; margin-bottom: 0.8rem; }
 
+  /* ---- Theme cards ---- */
   .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
   .theme-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; transition: border-color 0.15s; }
   .theme-card:hover { border-color: var(--accent); }
@@ -93,6 +97,7 @@
   .flag-btn.on { border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,.07); }
   .flag-count { font-size: 0.7rem; color: var(--amber); }
 
+  /* ---- Cross-regional cards ---- */
   .cross-region-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
   .cross-region-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; }
   .cr-theme { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
@@ -103,6 +108,7 @@
   .region-entry { color: var(--text-dim); padding: 0.28rem 0; border-top: 1px solid var(--border); line-height: 1.4; }
   .region-entry:first-of-type { border-top: none; }
 
+  /* ---- Inputs ---- */
   .query-area, .find-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-bottom: 1.1rem; }
   .query-input-row { display: flex; gap: 0.55rem; }
   .query-input, .find-input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.65rem 0.95rem; border-radius: 7px; font-size: 0.85rem; font-family: var(--font); outline: none; transition: border-color 0.15s; }
@@ -111,6 +117,7 @@
   .find-input { width: 100%; resize: vertical; min-height: 68px; line-height: 1.5; }
   .shortcuts { margin-top: 0.65rem; display: flex; gap: 0.45rem; flex-wrap: wrap; }
 
+  /* ---- Answer box ---- */
   .answer-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-top: 0.9rem; }
   .answer-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; margin-bottom: 0.55rem; display: flex; align-items: center; gap: 0.5rem; }
   .answer-label .tag { background: var(--accent-soft); color: var(--accent); padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.6rem; font-family: var(--mono); letter-spacing: 0; }
@@ -121,6 +128,7 @@
   .src-badge { font-family: var(--mono); font-size: 0.62rem; background: var(--accent-soft); color: var(--accent); padding: 0.1rem 0.4rem; border-radius: 3px; flex-shrink: 0; margin-top: 1px; }
   .src-detail { color: var(--text-dim); line-height: 1.45; }
 
+  /* ---- Find Allies result cards ---- */
   .find-result { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; margin-bottom: 0.65rem; transition: border-color 0.15s; }
   .find-result:hover { border-color: var(--accent); }
   .find-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
@@ -129,10 +137,7 @@
   .find-snippet { font-size: 0.79rem; color: var(--text-dim); line-height: 1.5; }
   .find-match { font-size: 0.68rem; color: var(--green); margin-top: 0.4rem; font-family: var(--mono); }
 
-  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--text-dim); font-size: 0.82rem; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
-  .empty-state .emoji { font-size: 1.6rem; margin-bottom: 0.5rem; display: block; }
-  .error-box { background: var(--red-soft); border: 1px solid rgba(239,68,68,0.3); color: var(--red); padding: 0.7rem 1rem; border-radius: var(--radius); font-size: 0.8rem; margin-bottom: 0.8rem; }
-
+  /* ---- Flags panel ---- */
   .flags-panel { margin-top: 1.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.2rem; }
   .flags-panel h4 { font-size: 0.68rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.05em; }
   .flag-item { font-size: 0.75rem; color: var(--text-dim); padding: 0.35rem 0; border-top: 1px solid var(--border); display: flex; gap: 0.55rem; align-items: flex-start; }
@@ -155,6 +160,7 @@
 </head>
 <body>
 
+<!-- ================= TOP BAR ================= -->
 <div class="header">
   <h1>Basaibu Deliberation Explorer</h1>
   <span class="badge">MVP</span>
@@ -192,7 +198,7 @@
     <button class="tab-btn" data-tab="query" onclick="switchTab('query')">Ask the Deliberation</button>
   </div>
 
-  <!-- ============ TAB 1: THEMES ============ -->
+  <!-- Surface Themes -->
   <div class="tab-panel active" id="panel-themes">
     <div class="section-title">Theme clusters <span class="count" id="themeCount">0 clusters</span></div>
     <div id="themeNotice"></div>
@@ -211,7 +217,7 @@
     </div>
   </div>
 
-  <!-- ============ TAB 2: CROSS-REGIONAL ============ -->
+  <!-- Cross-Regional -->
   <div class="tab-panel" id="panel-cross-region">
     <div class="section-title">Themes across Bali, Kalimantan, and Sulsel <span class="count" id="crCount">0 themes</span></div>
     <div class="controls">
@@ -224,7 +230,7 @@
     </div>
   </div>
 
-  <!-- ============ TAB 3: FIND ALLIES ============ -->
+  <!-- Find Allies -->
   <div class="tab-panel" id="panel-find">
     <div class="section-title">Find proposals like yours <span class="count" id="findCount" style="display:none;">0 matches</span></div>
     <div class="find-area">
@@ -241,7 +247,7 @@
     </div>
   </div>
 
-  <!-- ============ TAB 4: QUERY ============ -->
+  <!-- Ask the Deliberation -->
   <div class="tab-panel" id="panel-query">
     <div class="query-area">
       <div class="query-input-row">
@@ -266,9 +272,33 @@
 </div>
 
 <script>
-/* =====================================================================
-   DATASET — English-version entries, all with source_url
-   ===================================================================== */
+/* =============================================================================
+   Basaibu Deliberation Explorer — prototype logic
+   -----------------------------------------------------------------------------
+   Four tabs, one shared corpus. Behaviour:
+
+     - On load: five precomputed themes render immediately, so a reviewer sees
+       something useful before signing in.
+     - Signed in: "Run live analysis" calls Puter and replaces the precomputed
+       clusters with model output. Ask / Find Allies switch to live modes.
+     - Signed out: every live entry point falls back to the precomputed set
+       rather than erroring. The precomputed data is labelled DEMO in the UI.
+
+   Two data sources, deliberately separated:
+     DELIBERATION_DATA       — the corpus (13 English-version entries, each with
+                               a source_url back to the original wiki page).
+     PRECOMPUTED_THEMES /
+     PRECOMPUTED_ANSWERS     — hand-written illustrations of what the live
+                               pipeline produces. Shown before sign-in.
+
+   Nothing here writes to the wikis. Every rendered claim links back to source.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   Corpus — English-version entries from three Basaibu wikis.
+   Each record: id, wiki, language, theme_hint (from the wiki's own topic page),
+   parent_wikithon, source_url (verifiable), text.
+   ----------------------------------------------------------------------------- */
 const DELIBERATION_DATA = [
   { id: "bali_ngirangin_02", wiki: "basaibubali.org", language: "english", theme_hint: "Public Health / Anti-Smoking", parent_wikithon: "Wikithon:Ngirangin_Lanjaran", source_url: "https://basaibubali.org/WikithonResponse:%22Smoke-Free_Bali,_Healthy_and_Progressive_Youth%22", text: "As a young person, I recommend that the government not only strengthen smoking regulations but also adopt more creative approaches that are closer to young people. For example, it can organize anti-smoking campaigns through social media using engaging content, involving local influencers, creative communities, and student ambassadors. In addition, the government should provide opportunities for young people to develop their talents through sports, arts, and environmental activities, so they have positive outlets and are less likely to be influenced to smoke." },
   { id: "bali_ngirangin_03", wiki: "basaibubali.org", language: "english", theme_hint: "Public Health / Anti-Smoking", parent_wikithon: "Wikithon:Ngirangin_Lanjaran", source_url: "https://basaibubali.org/WikithonResponse:Mengurangi_anak_muda_yang_merokok_di_bali", text: "One idea is the 'Smoke-Free Banjar' program, where neighborhoods that successfully maintain a smoke-free environment receive support for youth activities, sports, or cultural arts. The government could also introduce a cigarette-butt exchange program that rewards people with tree seedlings or gift vouchers." },
@@ -285,9 +315,12 @@ const DELIBERATION_DATA = [
   { id: "kalimantan_brainrot_01", wiki: "basaibukalimantan.org", language: "english", theme_hint: "Digital Harms / Brain Rot", parent_wikithon: "Wikithon:Brain_Rot", source_url: "https://basaibukalimantan.org/WikithonResponse:How_can_we_reduce_the_negative_effects_of_digital_media_that_cause_brain_rot_in_the_young_generation", text: "The phenomenon of 'brain rot'—the decline in focus and critical thinking resulting from excessive digital content consumption—was addressed concretely through the Public Participation Brain Rot Wikithon initiated by BASA Kalimantan Wiki. This event encouraged the younger generation to shift away from digital overload and towards tangible actions through strengthening literacy and social interaction. The younger generation is greatly influenced by technological advances and social media. It provides many benefits, but if it becomes a habit of using social media, it can cause something bad for our brain health, including disorders of decreased brain intelligence." }
 ];
 
-/* =====================================================================
-   CROSS-REGIONAL THEMES
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Cross-regional theme map — hand-curated. Links the same issue across the
+   three wikis. Some region entries reference an existing corpus id; others
+   carry a label plus an external source (evaluation report, policy paper)
+   because not every observation lives in the corpus itself.
+   ----------------------------------------------------------------------------- */
 const CROSS_REGIONAL_THEMES = [
   { theme: "Mental health and digital wellbeing", description: "Youth across all three regions raise mental health—sometimes linked to digital overload, sometimes to stigma and lack of support. It appears as a standalone concern and as a consequence of school violence and family pressure.",
     regions: {
@@ -326,9 +359,12 @@ const CROSS_REGIONAL_THEMES = [
   }
 ];
 
-/* =====================================================================
-   PRECOMPUTED THEMES (5 clusters, each entry once)
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Precomputed themes — shown on load so the page is never empty.
+   Hand-written summaries of what the live pipeline produces. Labelled DEMO in
+   the UI. Every entry appears in exactly one cluster (same invariant the live
+   prompt enforces).
+   ----------------------------------------------------------------------------- */
 const PRECOMPUTED_THEMES = [
   { theme: "Public health and youth wellbeing", summary: "Youth propose creative, peer-led approaches to anti-smoking and wellbeing—campaigns, positive outlets, and community incentives rather than rules alone.", source_ids: ["bali_ngirangin_02", "bali_ngirangin_03", "sulsel_mental_01"] },
   { theme: "Environmental degradation and waste", summary: "Waste surfaces differently across regions—ritual and temple waste in Bali, plastic pollution in Kalimantan—but the underlying concern is shared.", source_ids: ["bali_waste_01", "kalimantan_waste_01"] },
@@ -337,9 +373,11 @@ const PRECOMPUTED_THEMES = [
   { theme: "Digital transformation and access", summary: "Digital tools are not neutral: they can include or exclude. Youth criticise opaque public-service apps and flag the cognitive costs of digital overload.", source_ids: ["sulsel_suarata_03", "kalimantan_brainrot_01"] }
 ];
 
-/* =====================================================================
-   PRECOMPUTED ANSWERS
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Precomputed answers — matched against signed-out queries by keyword.
+   Hand-written, cited, and clearly labelled DEMO so nobody mistakes them for
+   live model output.
+   ----------------------------------------------------------------------------- */
 const PRECOMPUTED_ANSWERS = [
   { question: "What do youth propose about reducing smoking in Bali?",
     keywords: ["smok", "rokok", "bali", "anti", "health", "tobacco", "cigarette"],
@@ -355,32 +393,42 @@ const PRECOMPUTED_ANSWERS = [
     source_ids: ["bali_waste_01", "kalimantan_waste_01"] }
 ];
 
-/* =====================================================================
-   STATE
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   State — kept flat; no framework, no store. Everything that needs to persist
+   across reloads is written to localStorage under a namespaced key.
+   ----------------------------------------------------------------------------- */
 let currentUser = null;
 let themesAnalyzed = false;
 let crossRegionRendered = false;
 let liveClusters = [];
-const FLAGS_KEY = 'bsibu_theme_flags_v1';
 let themeFlags = [];
 
-/* =====================================================================
-   AUTH
-   ===================================================================== */
+// Track whichever cluster set is currently rendered, so that flagging a theme
+// does not silently revert a live-analysis view back to precomputed results.
+let lastRenderedClusters = PRECOMPUTED_THEMES;
+let currentThemeMode = 'precomputed'; // 'precomputed' | 'live'
+
+const FLAGS_KEY = 'bsibu_theme_flags_v1';
+
+/* -----------------------------------------------------------------------------
+   Auth — thin wrapper around Puter. All AI entry points gate on currentUser.
+   ----------------------------------------------------------------------------- */
 async function handleSignIn() {
   const btn = document.getElementById('signInBtn');
-  btn.disabled = true; btn.textContent = 'Signing in…';
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
   try {
     await puter.auth.signIn();
     currentUser = await puter.auth.getUser();
     renderAuth();
     clearNotices();
   } catch (e) {
-    btn.disabled = false; btn.textContent = 'Sign in with Puter';
+    btn.disabled = false;
+    btn.textContent = 'Sign in with Puter';
     document.getElementById('userInfo').textContent = 'Sign-in failed. Try again.';
   }
 }
+
 function renderAuth() {
   const dot = document.getElementById('authDot');
   const label = document.getElementById('userInfo');
@@ -398,33 +446,27 @@ function renderAuth() {
   }
   updateFindCaption();
 }
+
 function clearNotices() {
   document.getElementById('themeNotice').innerHTML = '';
   document.getElementById('queryError').innerHTML = '';
 }
-(async () => {
-  try { currentUser = await puter.auth.getUser(); } catch (_) { currentUser = null; }
-  renderAuth();
-  bootPrecomputed();
-  renderQueryShortcutsFromPrecomputed();
-  renderFlags();
-})();
 
-/* =====================================================================
-   TABS
-   ===================================================================== */
-function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
-}
-
-/* =====================================================================
-   HELPERS
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Small helpers — kept together because nearly every section depends on them.
+   ----------------------------------------------------------------------------- */
 function escapeHtml(s) {
   if (typeof s !== 'string') return '';
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
+
+// Derive a short region label from the wiki hostname. Used as a badge on
+// every rendered source so the multilingual context is visible at a glance.
 function regionOf(wiki) {
   if (!wiki) return 'Basaibu';
   if (wiki.includes('bali')) return 'Bali';
@@ -432,26 +474,47 @@ function regionOf(wiki) {
   if (wiki.includes('sulsel')) return 'Sulsel';
   return 'Basaibu';
 }
-function entryById(id) { return DELIBERATION_DATA.find(d => d.id === id); }
+
+function entryById(id) {
+  return DELIBERATION_DATA.find(d => d.id === id);
+}
+
+// Cheap tokeniser shared by the local matchers. Not a linguistic tokeniser —
+// good enough for substring scoring over short texts.
 function tokenize(s) {
   return s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2);
 }
 
-/* =====================================================================
-   BOOT PRECOMPUTED THEMES
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Tabs
+   ----------------------------------------------------------------------------- */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === tab)
+  );
+  document.querySelectorAll('.tab-panel').forEach(p =>
+    p.classList.toggle('active', p.id === `panel-${tab}`)
+  );
+}
+
+/* -----------------------------------------------------------------------------
+   Surface Themes — render
+   ----------------------------------------------------------------------------- */
 function bootPrecomputed() {
-  document.getElementById('themeBanner').innerHTML = `<div class="demo-banner">Showing <strong>precomputed results</strong> so you can explore without signing in. Sign in to run live analysis on your own question.</div>`;
+  document.getElementById('themeBanner').innerHTML =
+    `<div class="demo-banner">Showing <strong>precomputed results</strong> so you can explore without signing in. Sign in to run live analysis on your own question.</div>`;
   renderThemes(PRECOMPUTED_THEMES, true);
 }
 
-/* =====================================================================
-   THEME RENDERING
-   ===================================================================== */
 function renderThemes(clusters, precomputed) {
   const results = document.getElementById('themeResults');
-  document.getElementById('themeCount').textContent = `${clusters.length} cluster${clusters.length !== 1 ? 's' : ''}`;
+  document.getElementById('themeCount').textContent =
+    `${clusters.length} cluster${clusters.length !== 1 ? 's' : ''}`;
   const colors = ['#6c8cff', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa', '#38bdf8'];
+
+  // Track the mode so toggleFlag() can re-render without losing live output.
+  lastRenderedClusters = clusters;
+  currentThemeMode = precomputed ? 'precomputed' : 'live';
 
   results.innerHTML = `<div class="theme-grid">` + clusters.map((c, i) => {
     const color = colors[i % colors.length];
@@ -463,7 +526,7 @@ function renderThemes(clusters, precomputed) {
         <span class="src-id">${escapeHtml(id)}</span>
         <span class="src-text">
           <span class="lang-tag region">${escapeHtml(regionOf(e.wiki))} · EN</span>
-          ${escapeHtml(e.text.slice(0, 105))}… 
+          ${escapeHtml(e.text.slice(0, 105))}…
           <a href="${e.source_url}" target="_blank" onclick="event.stopPropagation()">source ↗</a>
         </span>
       </li>`;
@@ -485,6 +548,8 @@ function renderThemes(clusters, precomputed) {
     </div>`;
   }).join('') + `</div>`;
 
+  // Only reset the button when we are leaving live mode. Otherwise the button
+  // would say "Run live analysis" even though live output is already shown.
   if (!precomputed) {
     document.getElementById('analyzeBtn').disabled = false;
     document.getElementById('analyzeSpinner').style.display = 'none';
@@ -493,17 +558,22 @@ function renderThemes(clusters, precomputed) {
   }
 }
 
-/* =====================================================================
-   FLAGGING
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Flagging — the appeal path applied to a synthesis, not a credential.
+   localStorage is deliberate: this is a demo, and community objections need to
+   survive a refresh without a backend. In the full system this would be
+   written to a reviewable store attached to the cluster.
+   ----------------------------------------------------------------------------- */
 function toggleFlag(theme) {
   const idx = themeFlags.findIndex(f => f.theme === theme);
   if (idx >= 0) themeFlags.splice(idx, 1);
   else themeFlags.push({ theme, date: new Date().toISOString().slice(0, 10) });
   try { localStorage.setItem(FLAGS_KEY, JSON.stringify(themeFlags)); } catch (_) {}
   renderFlags();
-  renderThemes(PRECOMPUTED_THEMES, true);
+  // Re-render whatever was last shown, preserving live vs precomputed mode.
+  renderThemes(lastRenderedClusters, currentThemeMode === 'precomputed');
 }
+
 function renderFlags() {
   const panel = document.getElementById('flagsPanel');
   const list = document.getElementById('flagsList');
@@ -517,31 +587,41 @@ function renderFlags() {
   ).join('');
 }
 
-/* =====================================================================
-   LIVE ANALYSIS
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Live analysis — one model call replaces the precomputed clusters.
+   Signed-out clicks do not error; they explain and offer a sign-in button.
+   ----------------------------------------------------------------------------- */
 async function analyzeThemes() {
   if (!currentUser) {
-    document.getElementById('themeNotice').innerHTML = `<div class="notice">Live analysis needs a Puter sign-in. Precomputed results are shown below. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`;
+    document.getElementById('themeNotice').innerHTML =
+      `<div class="notice">Live analysis needs a Puter sign-in. Precomputed results are shown below. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`;
     return;
   }
+
   const btn = document.getElementById('analyzeBtn');
   const btnText = document.getElementById('analyzeBtnText');
   const spinner = document.getElementById('analyzeSpinner');
   const status = document.getElementById('analyzeStatus');
 
-  btn.disabled = true; spinner.style.display = 'inline-block';
-  btnText.textContent = 'Analyzing…'; status.style.display = 'inline-flex';
+  btn.disabled = true;
+  spinner.style.display = 'inline-block';
+  btnText.textContent = 'Analyzing…';
+  status.style.display = 'inline-flex';
   document.getElementById('themeBanner').innerHTML = '';
 
-  const entries = DELIBERATION_DATA.map(d => `[${d.id}] (hint: ${d.theme_hint})\n${d.text}`).join('\n\n---\n\n');
+  const entries = DELIBERATION_DATA
+    .map(d => `[${d.id}] (hint: ${d.theme_hint})\n${d.text}`)
+    .join('\n\n---\n\n');
+
   const system = `You are a civic deliberation analyst. Cluster the entries into 3–5 thematic groups based on what they are actually about. Return ONLY valid JSON array. Each object: "theme" (3-6 words), "summary" (one sentence), "source_ids" (array of entry IDs). Every entry must appear in exactly one cluster. Ground themes in content, not hints.`;
   const user = `Entries:\n\n${entries}\n\nReturn the JSON array.`;
 
   try {
-    const resp = await puter.ai.chat([{role:'system',content:system},{role:'user',content:user}], { model: 'gpt-4o-mini' });
-    const raw = extractText(resp);
-    const parsed = parseJSONLoose(raw);
+    const resp = await puter.ai.chat(
+      [{ role: 'system', content: system }, { role: 'user', content: user }],
+      { model: 'gpt-4o-mini' }
+    );
+    const parsed = parseJSONLoose(extractText(resp));
     if (!Array.isArray(parsed)) throw new Error('Model did not return a cluster array.');
     themesAnalyzed = true;
     liveClusters = parsed;
@@ -549,17 +629,21 @@ async function analyzeThemes() {
     updateQueryShortcuts(parsed);
     updateFindCaption();
   } catch (e) {
-    document.getElementById('themeNotice').innerHTML = `<div class="error-box">Live analysis failed: ${escapeHtml(e.message)}. Precomputed results below.</div>`;
+    document.getElementById('themeNotice').innerHTML =
+      `<div class="error-box">Live analysis failed: ${escapeHtml(e.message)}. Precomputed results below.</div>`;
     renderThemes(PRECOMPUTED_THEMES, true);
   } finally {
-    btn.disabled = false; spinner.style.display = 'none';
-    btnText.textContent = 'Re-run live analysis'; status.style.display = 'none';
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = 'Re-run live analysis';
+    status.style.display = 'none';
   }
 }
 
-/* =====================================================================
-   QUERY SHORTCUTS
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Query shortcuts — populated first from the precomputed answers, then
+   replaced with the live cluster names once analysis succeeds.
+   ----------------------------------------------------------------------------- */
 function renderQueryShortcutsFromPrecomputed() {
   const box = document.getElementById('queryShortcuts');
   box.innerHTML = '';
@@ -571,6 +655,7 @@ function renderQueryShortcutsFromPrecomputed() {
     box.appendChild(b);
   });
 }
+
 function updateQueryShortcuts(clusters) {
   const box = document.getElementById('queryShortcuts');
   box.innerHTML = '';
@@ -583,18 +668,22 @@ function updateQueryShortcuts(clusters) {
   });
 }
 
-/* =====================================================================
-   QUERY
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Ask the Deliberation
+   ----------------------------------------------------------------------------- */
 function setQuery(q) {
   document.getElementById('queryInput').value = q;
   document.getElementById('queryInput').focus();
 }
 
+// Best-effort match against precomputed answers when the user is signed out.
+// Score: substring hit on question+keywords = 2, fuzzy keyword prefix = 1.
+// Anything below 2 is treated as "no match" rather than a bad answer.
 function findPrecomputed(question) {
   const qt = tokenize(question);
   if (!qt.length) return null;
-  let best = null, bestScore = 0;
+  let best = null;
+  let bestScore = 0;
   PRECOMPUTED_ANSWERS.forEach(a => {
     const hay = (a.question + ' ' + a.keywords.join(' ')).toLowerCase();
     let score = 0;
@@ -624,7 +713,7 @@ function renderAnswer(answerText, sourceIds, precomputed) {
         <span class="src-badge">${escapeHtml(s.id)}</span>
         <span class="src-detail">
           <span class="lang-tag region">${escapeHtml(regionOf(s.wiki))} · EN</span>
-          ${escapeHtml(s.text.slice(0, 130))}… 
+          ${escapeHtml(s.text.slice(0, 130))}…
           <a href="${s.source_url}" target="_blank" onclick="event.stopPropagation()">View original ↗</a>
         </span>
       </div>`).join('')}
@@ -641,81 +730,111 @@ async function runQuery() {
   const spinner = document.getElementById('querySpinner');
   const results = document.getElementById('queryResults');
 
+  // Signed out: never call the model, serve a precomputed answer if one fits.
   if (!currentUser) {
     const match = findPrecomputed(question);
-    if (match) {
-      results.innerHTML = renderAnswer(match.answer, match.source_ids, true);
-    } else {
-      results.innerHTML = `<div class="notice">No precomputed answer matches that question. Sign in to run a live query. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`;
-    }
+    results.innerHTML = match
+      ? renderAnswer(match.answer, match.source_ids, true)
+      : `<div class="notice">No precomputed answer matches that question. Sign in to run a live query. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`;
     return;
   }
 
-  btn.disabled = true; btnText.textContent = 'Thinking…';
+  btn.disabled = true;
+  btnText.textContent = 'Thinking…';
   spinner.style.display = 'inline-block';
   results.innerHTML = `<div class="empty-state"><span class="spinner" style="margin:0 auto 0.7rem;"></span>Retrieving and synthesizing…</div>`;
 
+  // Lightweight pre-filter: keyword overlap + theme_hint bonus. Six entries go
+  // into the context window; enough to answer, small enough to keep it grounded.
   const qWords = tokenize(question);
   const scored = DELIBERATION_DATA.map(e => {
-    let s = 0; const t = e.text.toLowerCase();
+    let s = 0;
+    const t = e.text.toLowerCase();
     qWords.forEach(w => { if (t.includes(w)) s++; });
     if (e.theme_hint.toLowerCase().split(/[\s/]+/).some(h => question.toLowerCase().includes(h))) s += 2;
     return { e, s };
   }).sort((a, b) => b.s - a.s);
   const top = scored.slice(0, 6).map(x => x.e);
-  const context = top.map(e => `[${e.id}] (${e.wiki}, theme: ${e.theme_hint})\n${e.text}`).join('\n\n---\n\n');
+
+  const context = top
+    .map(e => `[${e.id}] (${e.wiki}, theme: ${e.theme_hint})\n${e.text}`)
+    .join('\n\n---\n\n');
+
   const system = `You are a civic deliberation synthesizer. Answer ONLY using the provided context. Cite source IDs in square brackets like [bali_ngirangin_02]. If context is insufficient, say so. Keep answer concise (2-4 paragraphs). Do not invent source IDs or claims.`;
   const user = `Context entries:\n\n${context}\n\nQuestion: ${question}\n\nAnswer using only the context, with citations in square brackets.`;
 
   try {
-    const resp = await puter.ai.chat([{role:'system',content:system},{role:'user',content:user}], { model: 'gpt-4o-mini' });
+    const resp = await puter.ai.chat(
+      [{ role: 'system', content: system }, { role: 'user', content: user }],
+      { model: 'gpt-4o-mini' }
+    );
     const answer = extractText(resp);
-    const cited = [...new Set((answer.match(/\[([a-z_0-9]+)\]/g) || []).map(m => m.replace(/[\[\]]/g,'')).filter(id => entryById(id)))];
+    // Trust the model's citations when they resolve; fall back to the retrieved
+    // top-6 so the sources panel is never empty.
+    const cited = [...new Set(
+      (answer.match(/\[([a-z_0-9]+)\]/g) || [])
+        .map(m => m.replace(/[\[\]]/g, ''))
+        .filter(id => entryById(id))
+    )];
     const ids = cited.length ? cited : top.map(t => t.id);
     results.innerHTML = renderAnswer(answer, ids, false);
   } catch (e) {
     results.innerHTML = `<div class="error-box">Query failed: ${escapeHtml(e.message)}</div>`;
   } finally {
-    btn.disabled = false; btnText.textContent = 'Ask'; spinner.style.display = 'none';
+    btn.disabled = false;
+    btnText.textContent = 'Ask';
+    spinner.style.display = 'none';
   }
 }
 
-/* =====================================================================
-   CROSS-REGIONAL
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Cross-Regional — purely local; no model, no sign-in. Renders once on demand.
+   ----------------------------------------------------------------------------- */
 function renderCrossRegionThemes() {
   if (crossRegionRendered) return;
   const results = document.getElementById('crResults');
   const countEl = document.getElementById('crCount');
   const btn = document.getElementById('crBtn');
-  btn.disabled = true; document.getElementById('crBtnText').textContent = 'Rendering…';
+  btn.disabled = true;
+  document.getElementById('crBtnText').textContent = 'Rendering…';
 
+  // Tiny delay so the button state is visible on a fast local render.
   setTimeout(() => {
-    const colors = ['#6c8cff','#4ade80','#fbbf24','#f472b6','#a78bfa'];
+    const colors = ['#6c8cff', '#4ade80', '#fbbf24', '#f472b6', '#a78bfa'];
+
     results.innerHTML = `<div class="cross-region-grid">` + CROSS_REGIONAL_THEMES.map((t, i) => {
       const color = colors[i % colors.length];
       const col = (key, label) => `<div class="region-col"><div class="region-name">${label}</div>` +
         (t.regions[key] || []).map(e => {
           const linked = e.id ? entryById(e.id) : null;
           const label2 = linked ? linked.text.slice(0, 78) + '…' : e.label;
-          const link = linked ? `<a href="${linked.source_url}" target="_blank">${escapeHtml(label2)}</a>` : escapeHtml(label2);
+          const link = linked
+            ? `<a href="${linked.source_url}" target="_blank">${escapeHtml(label2)}</a>`
+            : escapeHtml(label2);
           return `<div class="region-entry">${e.id ? `<span class="src-id">${escapeHtml(e.id)}</span> ` : ''}${link}</div>`;
         }).join('') + `</div>`;
+
       return `<div class="cross-region-card">
         <div class="cr-theme"><span class="dot" style="background:${color};width:8px;height:8px;border-radius:50%;display:inline-block;"></span>${escapeHtml(t.theme)}</div>
         <div class="cr-desc">${escapeHtml(t.description)}</div>
-        <div class="region-columns">${col('bali','Bali')}${col('kalimantan','Kalimantan')}${col('sulsel','Makassar / Sulsel')}</div>
+        <div class="region-columns">${col('bali', 'Bali')}${col('kalimantan', 'Kalimantan')}${col('sulsel', 'Makassar / Sulsel')}</div>
       </div>`;
     }).join('') + `</div>`;
+
     countEl.textContent = `${CROSS_REGIONAL_THEMES.length} themes`;
-    btn.disabled = false; document.getElementById('crBtnText').textContent = 'Cross-regional connections shown';
+    btn.disabled = false;
+    document.getElementById('crBtnText').textContent = 'Cross-regional connections shown';
     crossRegionRendered = true;
   }, 250);
 }
 
-/* =====================================================================
-   FIND ALLIES
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Find Allies — contributor-facing view.
+     - signed out              → local keyword matching
+     - signed in, no analysis  → local matching + a nudge to run live analysis
+     - signed in, analysis run → AI semantic matching, informed by the clusters
+   The caption next to the button always says which mode is active.
+   ----------------------------------------------------------------------------- */
 function updateFindCaption() {
   const el = document.getElementById('findCaption');
   if (!el) return;
@@ -730,16 +849,17 @@ function updateFindCaption() {
 
 function clearFind() {
   document.getElementById('findInput').value = '';
-  document.getElementById('findResults').innerHTML = `<div class="empty-state"><span class="emoji">🤝</span>This view is for youth contributors, not juries. Describe what you care about, and see which proposals in other regions raise the same concern — before anyone scores them. The point is to find allies, not to be ranked.</div>`;
+  document.getElementById('findResults').innerHTML =
+    `<div class="empty-state"><span class="emoji">🤝</span>This view is for youth contributors, not juries. Describe what you care about, and see which proposals in other regions raise the same concern — before anyone scores them. The point is to find allies, not to be ranked.</div>`;
   document.getElementById('findCount').style.display = 'none';
   updateFindCaption();
 }
 
 function runFind() {
   const raw = document.getElementById('findInput').value.trim();
-  const results = document.getElementById('findResults');
   if (!raw) {
-    results.innerHTML = `<div class="notice">Write a sentence or two about what you care about first.</div>`;
+    document.getElementById('findResults').innerHTML =
+      `<div class="notice">Write a sentence or two about what you care about first.</div>`;
     return;
   }
 
@@ -748,25 +868,34 @@ function runFind() {
     return;
   }
 
-  if (currentUser && !themesAnalyzed) {
-    renderFindLocal(raw, `<div class="notice" style="margin-bottom:0.9rem;">Signed in, but live analysis has not been run. Showing local keyword matches. <button class="btn small" onclick="switchTab('themes');analyzeThemes();">Run live analysis for AI matching</button></div>`);
+  if (currentUser) {
+    renderFindLocal(raw,
+      `<div class="notice" style="margin-bottom:0.9rem;">Signed in, but live analysis has not been run. Showing local keyword matches. <button class="btn small" onclick="switchTab('themes');analyzeThemes();">Run live analysis for AI matching</button></div>`);
     return;
   }
 
-  renderFindLocal(raw, `<div class="notice" style="margin-bottom:0.9rem;">Local keyword matching — sign in and run live analysis for AI matching. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`);
+  renderFindLocal(raw,
+    `<div class="notice" style="margin-bottom:0.9rem;">Local keyword matching — sign in and run live analysis for AI matching. <button class="btn small" onclick="handleSignIn()">Sign in</button></div>`);
 }
 
+// Stopwords for the local matcher. Deliberately short — this is not NLP, just
+// a filter to keep common glue words from dominating the substring score.
+const LOCAL_STOPWORDS = new Set(['the','and','for','that','with','are','but','not','you','have','this','from','they','will','can','about','what','when','their','there','because','some','more','other','into','also','than','then','them','these','those','been','being','was','were','has','had','does','did','didn','isn','aren','weren','could','would','should','very','just','like','want','need','make','made','many','much','most','only','over','such','through','under','where','which','while','who','whom','why','how','all','any','both','each','few','own','same','too','now']);
+
 function getLocalMatches(raw) {
-  const tokens = tokenize(raw);
-  const stop = new Set(['the','and','for','that','with','are','but','not','you','have','this','from','they','will','can','about','what','when','their','there','because','some','more','other','into','also','than','then','them','these','those','been','being','was','were','has','had','does','did','didn','isn','aren','weren','could','would','should','very','just','like','want','need','make','made','many','much','most','only','over','such','through','under','where','which','while','who','whom','why','how','all','any','both','each','few','own','same','too','now']);
-  const meaningful = tokens.filter(t => !stop.has(t) && t.length > 3);
+  const meaningful = tokenize(raw).filter(t => !LOCAL_STOPWORDS.has(t) && t.length > 3);
   if (!meaningful.length) return { error: true, matches: [] };
   const scored = DELIBERATION_DATA.map(e => {
     const text = (e.text + ' ' + e.theme_hint).toLowerCase();
     const matched = meaningful.filter(t => text.includes(t));
+    // Weight the ratio so a short entry that hits all query terms outranks a
+    // long one that happens to contain a single term.
     const score = matched.length + (matched.length / meaningful.length);
     return { e, matched, score };
-  }).filter(x => x.matched.length > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+  })
+    .filter(x => x.matched.length > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
   return { matches: scored };
 }
 
@@ -777,13 +906,15 @@ function renderFindLocal(raw, banner) {
 
   if (error) {
     countEl.style.display = 'none';
-    results.innerHTML = (banner || '') + `<div class="notice">Try a more specific concern — for example, "students dropping out because of transport costs" or "waste from religious ceremonies".</div>`;
+    results.innerHTML = (banner || '') +
+      `<div class="notice">Try a more specific concern — for example, "students dropping out because of transport costs" or "waste from religious ceremonies".</div>`;
     return;
   }
 
   if (!matches.length) {
     countEl.style.display = 'none';
-    results.innerHTML = (banner || '') + `<div class="empty-state"><span class="emoji">🔎</span>No proposals in this small sample raise that concern. That does not mean nobody cares — it means the sample does not cover it yet. The full Basaibu wikis hold far more than these 13 entries.</div>`;
+    results.innerHTML = (banner || '') +
+      `<div class="empty-state"><span class="emoji">🔎</span>No proposals in this small sample raise that concern. That does not mean nobody cares — it means the sample does not cover it yet. The full Basaibu wikis hold far more than these 13 entries.</div>`;
     return;
   }
 
@@ -813,10 +944,15 @@ async function runFindAI(raw) {
   const btn = document.getElementById('findBtn');
 
   results.innerHTML = `<div class="empty-state"><span class="spinner" style="margin:0 auto 0.7rem;"></span>Matching your concern against the proposals with AI, using your live theme analysis…</div>`;
-  if (btn) { btn.disabled = true; btn.textContent = 'Matching…'; }
+  btn.disabled = true;
+  btn.textContent = 'Matching…';
 
-  const entries = DELIBERATION_DATA.map(e => `[${e.id}] (${regionOf(e.wiki)}, theme hint: ${e.theme_hint}): ${e.text}`).join('\n\n');
-  const themeContext = liveClusters.map(c => `- ${c.theme}: ${c.summary || ''} — source IDs: ${(c.source_ids || []).join(', ')}`).join('\n');
+  const entries = DELIBERATION_DATA
+    .map(e => `[${e.id}] (${regionOf(e.wiki)}, theme hint: ${e.theme_hint}): ${e.text}`)
+    .join('\n\n');
+  const themeContext = liveClusters
+    .map(c => `- ${c.theme}: ${c.summary || ''} — source IDs: ${(c.source_ids || []).join(', ')}`)
+    .join('\n');
   const validIds = DELIBERATION_DATA.map(e => e.id).join(', ');
 
   const system = `You are matching a youth contributor's concern against a small corpus of policy proposals from Bali, Kalimantan, and South Sulawesi. You are not ranking proposals or judging them — you are helping the contributor find proposals that share their concern, across regions.
@@ -841,11 +977,10 @@ Rules:
       [{ role: 'system', content: system }, { role: 'user', content: user }],
       { model: 'gpt-4o-mini' }
     );
-    const text = extractText(resp);
-    const parsed = parseJSONLoose(text);
-
+    const parsed = parseJSONLoose(extractText(resp));
     if (!Array.isArray(parsed)) throw new Error('The matcher returned an unexpected format.');
 
+    // Guard against hallucinated IDs before rendering.
     const matches = parsed.filter(m => m && m.id && entryById(m.id));
 
     if (!matches.length) {
@@ -857,7 +992,8 @@ Rules:
     countEl.textContent = `${matches.length} AI match${matches.length !== 1 ? 'es' : ''}`;
     countEl.style.display = '';
 
-    results.innerHTML = `<div class="notice" style="margin-bottom:0.9rem;">Matched by AI using your live theme analysis. Each result cites the theme it belongs to.</div>` +
+    results.innerHTML =
+      `<div class="notice" style="margin-bottom:0.9rem;">Matched by AI using your live theme analysis. Each result cites the theme it belongs to.</div>` +
       matches.map(m => {
         const e = entryById(m.id);
         return `<div class="find-result">
@@ -878,6 +1014,7 @@ Rules:
         AI matching is a suggestion, not a verdict. Use it to find proposals worth reading, not to decide what matters.
       </div>`;
   } catch (e) {
+    // Fall back to local matches rather than leaving an empty panel.
     const { matches } = getLocalMatches(raw);
     let html = `<div class="error-box">AI matching failed: ${escapeHtml(e.message)}. Showing local keyword matches instead.</div>`;
     if (matches && matches.length) {
@@ -896,20 +1033,27 @@ Rules:
     }
     results.innerHTML = html;
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Find related proposals →'; }
+    btn.disabled = false;
+    btn.textContent = 'Find related proposals →';
   }
 }
 
-/* =====================================================================
-   AI HELPERS
-   ===================================================================== */
+/* -----------------------------------------------------------------------------
+   Model output parsing — the response shape differs across Puter versions,
+   so unwrap several common forms before giving up.
+   ----------------------------------------------------------------------------- */
 function extractText(resp) {
   if (typeof resp === 'string') return resp;
   if (resp && resp.message && typeof resp.message.content === 'string') return resp.message.content;
   if (resp && typeof resp.text === 'string') return resp.text;
-  if (resp && resp.choices && resp.choices[0] && resp.choices[0].message) return resp.choices[0].message.content;
+  if (resp && resp.choices && resp.choices[0] && resp.choices[0].message) {
+    return resp.choices[0].message.content;
+  }
   return JSON.stringify(resp);
 }
+
+// Models sometimes wrap JSON in ``` fences or add a sentence of preamble.
+// Try direct parse, then a fenced block, then the first [...] or {...} span.
 function parseJSONLoose(raw) {
   try { return JSON.parse(raw); } catch (_) {}
   const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -921,13 +1065,28 @@ function parseJSONLoose(raw) {
   return null;
 }
 
-/* =====================================================================
-   BOOT FLAGS
-   ===================================================================== */
-try {
-  const saved = localStorage.getItem(FLAGS_KEY);
-  if (saved) themeFlags = JSON.parse(saved);
-} catch (_) { themeFlags = []; }
+/* -----------------------------------------------------------------------------
+   Boot — one entry point so ordering is obvious.
+   Load localStorage first, restore session, then paint the precomputed state.
+   ----------------------------------------------------------------------------- */
+function loadFlags() {
+  try {
+    const saved = localStorage.getItem(FLAGS_KEY);
+    if (saved) themeFlags = JSON.parse(saved);
+  } catch (_) {
+    themeFlags = [];
+  }
+}
+
+async function boot() {
+  loadFlags();
+  try { currentUser = await puter.auth.getUser(); } catch (_) { currentUser = null; }
+  renderAuth();
+  bootPrecomputed();
+  renderQueryShortcutsFromPrecomputed();
+  renderFlags();
+}
+boot();
 </script>
 </body>
 </html>
