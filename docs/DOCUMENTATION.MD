@@ -109,7 +109,7 @@ Single HTML file. No build step, no framework, no backend.
 
 ## Corpus
 
-See [`corpus.json`](.,/corpus.json). Schema:
+See [`corpus.json`](../corpus.json). Schema:
 
 | Field | Meaning |
 |---|---|
