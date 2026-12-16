@@ -1,6 +1,6 @@
-# Basaibu Deliberation Explorer
+# BASAibu Deliberation Explorer
 
-A working prototype for **auditable, AI-assisted sensemaking over multilingual civic deliberation**. It surfaces themes across proposals from the Basaibu wikis in Bali, Kalimantan, and South Sulawesi, lets a contributor find proposals that share their concern, and makes every AI-surfaced claim traceable to a specific source record and its original wiki URL.
+A working prototype for **auditable, AI-assisted sensemaking over multilingual civic deliberation**. It surfaces themes across proposals from the BASAibu wikis in Bali, Kalimantan, and South Sulawesi, lets a contributor find proposals that share their concern, and makes every AI-surfaced claim traceable to a specific source record and its original wiki URL.
 
 **Live demo:** https://haemiwan.id/labs/bsibu/
 **Status:** v0.1 prototype — English-version baseline, no backend, no account required to explore.
@@ -74,7 +74,7 @@ Each surfaced theme can be flagged as misrepresenting its sources. Open objectio
 
 | It does | It does not |
 |---|---|
-| Cluster the English versions of Basaibu entries into themes | Analyse the Balinese, Banjar, or Makassar originals |
+| Cluster the English versions of BASAibu entries into themes | Analyse the Balinese, Banjar, or Makassar originals |
 | Cite every surfaced claim back to a source ID and URL | Fetch, open, or verify any source URL |
 | Let a contributor find proposals that share their concern | Rank or score proposals |
 | Let a reviewer flag a theme as misrepresenting its sources | Involve human review or identity verification |
@@ -130,7 +130,7 @@ See [`corpus.json`](../corpus.json). Schema:
 ### What this corpus is not
 
 - **Not annotated.** There are no relevance judgements, no human-assigned labels beyond `theme_hint`, and no train/test split. The five-language evaluation benchmark is a planned deliverable.
-- **Not the full archive.** A small illustrative sample, not the Basaibu wikis.
+- **Not the full archive.** A small illustrative sample, not the BASAibu wikis.
 - **Not multilingual.** Local-language originals exist on the source pages; using them is the intended next step.
 
 ### A note on the wikis
