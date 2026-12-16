@@ -58,7 +58,7 @@ requires a free sign-in. The corpus itself can be read without any of that.
 
 Every record carries a `source_url`. Open it to confirm the entry exists and
 matches. If a link fails or a text diverges materially from the page, that record
-should be corrected or removed before this repository is cited as evidence. The URL is "guessed" during the retrieval process, there is a probability that it may not be accurate.
+should be corrected or removed before this repository is cited as evidence. 
 
 ## Provenance and licensing
 
