@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 iwanzf [at] alumni dot ui dot edu
+Copyright (c) 2026 me [at] haemiwan dot id
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
