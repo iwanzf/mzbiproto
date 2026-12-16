@@ -35,7 +35,7 @@ Captured whenever paid youth annotators or community members use the **Theme Fla
 
 ### C. Cost \& Operational Footprint (Q3–Q4)
 
-* **Batch Precomputation Profile:** Wall-clock runtime, peak RAM/VRAM, and electricity/compute cost to rebuild the full wiki index on standard desktop hardware.
+* **Batch Precomputation Profile:** Wall-clock runtime, peak RAM/VRAM, and electricity/compute cost to rebuild the full wiki index on standard hardware.
 * **Live Query Latency \& Cost:** Median response time and per-query token cost across deployment modes (precomputed lookup vs. local quantized model vs. user-funded Puter.js).
 
 \---
