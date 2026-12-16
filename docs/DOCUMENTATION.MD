@@ -14,49 +14,49 @@ A working prototype for **auditable, AI-assisted sensemaking over multilingual c
 Opens on five theme clusters so the page is useful before anyone signs in. Each cluster links to the source entries it was built from; each source links back to its original wiki page.
 
 <!-- Replace with docs/screenshots/01-surface-themes.png -->
-![Surface Themes tab showing five precomputed clusters](docs/screenshots/01-surface-themes.png)
+![Surface Themes tab showing five precomputed clusters](screenshots/01-surface-themes.png)
 
 ### 2. Surface Themes — live analysis (signed in)
 
 After signing in with Puter, "Run live analysis" sends the corpus to a model, replaces the precomputed clusters with model output, and rewrites the query shortcuts to match the themes it found.
 
 <!-- Replace with docs/screenshots/02-surface-themes-live.png -->
-![Surface Themes tab after live analysis](docs/screenshots/02-surface-themes-live.png)
+![Surface Themes tab after live analysis](screenshots/02-surface-themes-live.png)
 
 ### 3. Cross-Regional
 
 A hand-curated map of the same issues across the three wikis — waste, mental health, education, digital harms, cultural preservation — with the region-specific entry point shown for each.
 
 <!-- Replace with docs/screenshots/03-cross-regional.png -->
-![Cross-regional themes with one column per wiki](docs/screenshots/03-cross-regional.png)
+![Cross-regional themes with one column per wiki](screenshots/03-cross-regional.png)
 
 ### 4. Find Allies — local keyword matching (no sign-in)
 
 The contributor-facing view. Describe a concern, see which proposals in other regions raise the same issue — before any jury or reviewer scores them. Signed out, this matches on shared words.
 
 <!-- Replace with docs/screenshots/04-find-allies-local.png -->
-![Find Allies tab with local keyword matches](docs/screenshots/04-find-allies-local.png)
+![Find Allies tab with local keyword matches](screenshots/04-find-allies-local.png)
 
 ### 5. Find Allies — AI matching (signed in, after live analysis)
 
 Once a live theme analysis has run, matching becomes semantic and each result cites the theme it belongs to plus a one-sentence reason it was matched.
 
 <!-- Replace with docs/screenshots/05-find-allies-ai.png -->
-![Find Allies tab with AI matches citing a theme](docs/screenshots/05-find-allies-ai.png)
+![Find Allies tab with AI matches citing a theme](screenshots/05-find-allies-ai.png)
 
 ### 6. Ask the Deliberation
 
 Ask a question of the corpus. Signed out, the page matches against three precomputed answers labelled `DEMO`. Signed in, it retrieves from the corpus and returns a synthesis with `[source_id]` citations.
 
 <!-- Replace with docs/screenshots/06-ask-deliberation.png -->
-![Ask the Deliberation tab with an answer and cited sources](docs/screenshots/06-ask-deliberation.png)
+![Ask the Deliberation tab with an answer and cited sources](screenshots/06-ask-deliberation.png)
 
 ### 7. Theme flagging
 
 Each surfaced theme can be flagged as misrepresenting its sources. Open objections are listed in a panel below the grid — an appeal path applied to a synthesis, not just to a credential.
 
 <!-- Replace with docs/screenshots/07-theme-flag.png -->
-![A flagged theme card and the community flags panel](docs/screenshots/07-theme-flag.png)
+![A flagged theme card and the community flags panel](screenshots/07-theme-flag.png)
 
 ---
 
