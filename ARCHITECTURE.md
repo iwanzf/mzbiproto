@@ -1,4 +1,4 @@
-# Basaibu Deliberation Explorer — Technical Architecture & Reverse Documentation
+# Basaibu Deliberation Explorer — Technical Architecture & Reverse Documentation (DRAFT)
 
 > **AI-Generation Disclosure:** This documentation was generated with the assistance of an AI tool (Gemini) by reverse-engineering the single-file source code (`index.html`) of the Basaibu Deliberation Explorer MVP. All technical descriptions, function names, data schemas, and prompt templates were extracted from the source code and should be reviewed by the repository maintainer for accuracy after future code updates.
 
